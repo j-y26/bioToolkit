@@ -1,5 +1,26 @@
 # Changelog
 
+## bioToolkit 1.4.2
+
+### Enrichment
+
+- [`plot_enrichment_grid()`](https://j-y26.github.io/bioToolkit/reference/plot_enrichment_grid.md)
+  gains `comparisons`: the comparisons to show, in order, or a named
+  list of groups of comparisons, marked by bars and named (as gene set
+  groups in `terms`).
+  - `comparison.marker` (`"none"` by default, `"dot"` or `"strip"`)
+    marks each comparison with its colour next to its name, as the
+    groups of
+    [`DotPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/DotPlot_bioToolkit.md);
+    `comparison.cols` sets the colours (by default the
+    [`DimPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/DimPlot_bioToolkit.md)
+    colours of all comparisons, so cell types keep their embedding
+    colours in any subset).
+  - `comparison.group.cols` / `term.group.cols` colour the group bars
+    (black by default), `comparison.group.side` / `term.group.side`
+    place them opposite the names (default) or beyond them, and
+    `group.bar.width` sets their thickness.
+
 ## bioToolkit 1.4.1
 
 ### Embeddings

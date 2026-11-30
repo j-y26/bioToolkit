@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,6 +60,19 @@
       <small>Source: <a href="https://github.com/j-y26/bioToolkit/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.4.2" id="biotoolkit-142">bioToolkit 1.4.2<a class="anchor" aria-label="anchor" href="#biotoolkit-142"></a></h2>
+<div class="section level3">
+<h3 id="enrichment-1-4-2">Enrichment<a class="anchor" aria-label="anchor" href="#enrichment-1-4-2"></a></h3>
+<ul><li>
+<code><a href="../reference/plot_enrichment_grid.html">plot_enrichment_grid()</a></code> gains <code>comparisons</code>: the comparisons to show, in order, or a named list of groups of comparisons, marked by bars and named (as gene set groups in <code>terms</code>).
+<ul><li>
+<code>comparison.marker</code> (<code>"none"</code> by default, <code>"dot"</code> or <code>"strip"</code>) marks each comparison with its colour next to its name, as the groups of <code><a href="../reference/DotPlot_bioToolkit.html">DotPlot_bioToolkit()</a></code>; <code>comparison.cols</code> sets the colours (by default the <code><a href="../reference/DimPlot_bioToolkit.html">DimPlot_bioToolkit()</a></code> colours of all comparisons, so cell types keep their embedding colours in any subset).</li>
+<li>
+<code>comparison.group.cols</code> / <code>term.group.cols</code> colour the group bars (black by default), <code>comparison.group.side</code> / <code>term.group.side</code> place them opposite the names (default) or beyond them, and <code>group.bar.width</code> sets their thickness.</li>
+</ul></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.4.1" id="biotoolkit-141">bioToolkit 1.4.1<a class="anchor" aria-label="anchor" href="#biotoolkit-141"></a></h2>
 <div class="section level3">

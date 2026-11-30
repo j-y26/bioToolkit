@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -399,8 +399,10 @@ each comparison, clustered:</p>
 
 
 
+
 <ul class="nav nav-pills" id="variants-2" role="tablist">
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#terms" id="terms-tab" type="button" role="tab" aria-controls="terms" aria-selected="true" class="active nav-link"><code>terms</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#comparisons" id="comparisons-tab" type="button" role="tab" aria-controls="comparisons" aria-selected="false" class="nav-link"><code>comparisons</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#ora" id="ora-tab" type="button" role="tab" aria-controls="ora" aria-selected="false" class="nav-link">ORA</button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#significance-and-flip" id="significance-and-flip-tab" type="button" role="tab" aria-controls="significance-and-flip" aria-selected="false" class="nav-link"><code>significance</code> and <code>flip</code></button></li>
 </ul>
@@ -417,19 +419,39 @@ each comparison, clustered:</p>
 <span><span class="fu"><a href="../reference/plot_enrichment_grid.html">plot_enrichment_grid</a></span><span class="op">(</span><span class="va">gsea</span>, terms <span class="op">=</span> <span class="va">chosen</span><span class="op">)</span></span></code></pre></div>
 <p><img src="enrichment_files/figure-html/grid-terms-13.png" class="r-plt" alt="" width="472" style="display: block; margin: auto;"></p>
 </div>
+<div class="tab-pane" id="comparisons" role="tabpanel" aria-labelledby="comparisons-tab">
+
+<p>Comparisons in groups, marked by bars
+(<code>comparison.group.cols</code> colours them), and each cell type
+marked by a dot in its colour (<code>comparison.marker</code>; the
+default colours are those <code><a href="../reference/DimPlot_bioToolkit.html">DimPlot_bioToolkit()</a></code> gives the
+cell types):</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lineages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    Lymphoid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD4 T"</span>, <span class="st">"CD8 T"</span>, <span class="st">"NK"</span>, <span class="st">"B"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gsea</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    Myeloid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD14 Mono"</span>, <span class="st">"FCGR3A Mono"</span>, <span class="st">"DC"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gsea</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_enrichment_grid.html">plot_enrichment_grid</a></span><span class="op">(</span></span>
+<span>    <span class="va">gsea</span>,</span>
+<span>    n <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>    comparisons <span class="op">=</span> <span class="va">lineages</span>,</span>
+<span>    comparison.marker <span class="op">=</span> <span class="st">"dot"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="enrichment_files/figure-html/grid-comparisons-14.png" class="r-plt" alt="" width="410" style="display: block; margin: auto;"></p>
+</div>
 <div class="tab-pane" id="ora" role="tabpanel" aria-labelledby="ora-tab">
 
 <p>Over-representation results are coloured by significance and sized by
 the number of genes:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_enrichment_grid.html">plot_enrichment_grid</a></span><span class="op">(</span><span class="va">ora</span>, n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichment_files/figure-html/grid-ora-14.png" class="r-plt" alt="" width="316" style="display: block; margin: auto;"></p>
+<p><img src="enrichment_files/figure-html/grid-ora-15.png" class="r-plt" alt="" width="316" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="significance-and-flip" role="tabpanel" aria-labelledby="significance-and-flip-tab">
 
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_enrichment_grid.html">plot_enrichment_grid</a></span><span class="op">(</span><span class="va">gsea</span>, n <span class="op">=</span> <span class="fl">3</span>, significance <span class="op">=</span> <span class="st">"hide"</span>, flip <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichment_files/figure-html/grid-flip-15.png" class="r-plt" alt="" width="262" style="display: block; margin: auto;"></p>
+<p><img src="enrichment_files/figure-html/grid-flip-16.png" class="r-plt" alt="" width="262" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>
@@ -443,7 +465,7 @@ ranking metric. From fgsea results, give the ranked list
 (<code>stats</code>) and the gene sets. The first five genes of the
 leading edge (the set’s genes before the peak of the score) are named,
 with an arrow to their ticks:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_gsea_rank.html">plot_gsea_rank</a></span><span class="op">(</span></span>
 <span>    <span class="va">gsea</span>,</span>
 <span>    <span class="st">"HALLMARK_INTERFERON_ALPHA_RESPONSE"</span>,</span>
@@ -452,7 +474,7 @@ with an arrow to their ticks:</p>
 <span>    gene.sets <span class="op">=</span> <span class="va">hallmark_list</span>,</span>
 <span>    metric.title <span class="op">=</span> <span class="st">"Signed\n-log10 p"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichment_files/figure-html/rank-16.png" class="r-plt" alt="" width="440" style="display: block; margin: auto;"></p>
+<p><img src="enrichment_files/figure-html/rank-17.png" class="r-plt" alt="" width="440" style="display: block; margin: auto;"></p>
 <p>The band under the gene positions is the ranking metric along the
 list, as in the GSEA desktop plot: magenta where genes rank up (metric
 above 0), white around 0, blue where they rank down. It is the same for
@@ -478,7 +500,7 @@ encodes no value at the rank where it is drawn.</p>
 <p>The gene set with the most significant negative NES in CD14
 monocytes; its leading edge is at the end of the list, named from the
 most down-ranked gene:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mono</span> <span class="op">&lt;-</span> <span class="va">gsea</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">negative_set</span> <span class="op">&lt;-</span> <span class="va">mono</span><span class="op">$</span><span class="va">pathway</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">mono</span><span class="op">$</span><span class="va">NES</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="va">mono</span><span class="op">$</span><span class="va">padj</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/plot_gsea_rank.html">plot_gsea_rank</a></span><span class="op">(</span></span>
@@ -489,14 +511,14 @@ most down-ranked gene:</p>
 <span>    gene.sets <span class="op">=</span> <span class="va">hallmark_list</span>,</span>
 <span>    metric.title <span class="op">=</span> <span class="st">"Signed\n-log10 p"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichment_files/figure-html/rank-negative-17.png" class="r-plt" alt="" width="356" style="display: block; margin: auto;"></p>
+<p><img src="enrichment_files/figure-html/rank-negative-18.png" class="r-plt" alt="" width="356" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="chosen-genes" role="tabpanel" aria-labelledby="chosen-genes-tab">
 
 <p><code>label = "selected"</code> names the genes given
 (<code>label.features</code>); <code>"none"</code> names none.
 <code>band = "none"</code> leaves the band out:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_gsea_rank.html">plot_gsea_rank</a></span><span class="op">(</span></span>
 <span>    <span class="va">gsea</span>,</span>
 <span>    <span class="st">"HALLMARK_INTERFERON_ALPHA_RESPONSE"</span>,</span>
@@ -508,14 +530,14 @@ most down-ranked gene:</p>
 <span>    band <span class="op">=</span> <span class="st">"none"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: `label.features` not in the gene set: IFIT1</span></span></code></pre></div>
-<p><img src="enrichment_files/figure-html/rank-selected-18.png" class="r-plt" alt="" width="440" style="display: block; margin: auto;"></p>
+<p><img src="enrichment_files/figure-html/rank-selected-19.png" class="r-plt" alt="" width="440" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="clusterprofiler" role="tabpanel" aria-labelledby="clusterprofiler-tab">
 
 <p>A clusterProfiler <code>GSEA()</code> result holds the ranked list
 and the gene sets, so it is plotted directly; a gene set can also be
 named by its cleaned name:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cp</span> <span class="op">&lt;-</span> <span class="fu">clusterProfiler</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/clusterProfiler/man/GSEA.html" class="external-link">GSEA</a></span><span class="op">(</span></span>
 <span>    <span class="va">ranks</span><span class="op">[[</span><span class="st">"B"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    TERM2GENE <span class="op">=</span> <span class="va">term2gene</span>,</span>
@@ -530,7 +552,7 @@ named by its cleaned name:</p>
 <span>    comparison <span class="op">=</span> <span class="st">"B"</span>,</span>
 <span>    metric.title <span class="op">=</span> <span class="st">"Signed\n-log10 p"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="enrichment_files/figure-html/rank-cp-19.png" class="r-plt" alt="" width="449" style="display: block; margin: auto;"></p>
+<p><img src="enrichment_files/figure-html/rank-cp-20.png" class="r-plt" alt="" width="449" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>

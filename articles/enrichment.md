@@ -302,6 +302,7 @@ plot_enrichment_grid(gsea, n = 4)
 ### Variants
 
 - `terms`
+- `comparisons`
 - ORA
 - `significance` and `flip`
 
@@ -319,6 +320,28 @@ plot_enrichment_grid(gsea, terms = chosen)
 
 ![](enrichment_files/figure-html/grid-terms-13.png)
 
+Comparisons in groups, marked by bars (`comparison.group.cols` colours
+them), and each cell type marked by a dot in its colour
+(`comparison.marker`; the default colours are those
+[`DimPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/DimPlot_bioToolkit.md)
+gives the cell types):
+
+``` r
+
+lineages <- list(
+    Lymphoid = intersect(c("CD4 T", "CD8 T", "NK", "B"), names(gsea)),
+    Myeloid = intersect(c("CD14 Mono", "FCGR3A Mono", "DC"), names(gsea))
+)
+plot_enrichment_grid(
+    gsea,
+    n = 4,
+    comparisons = lineages,
+    comparison.marker = "dot"
+)
+```
+
+![](enrichment_files/figure-html/grid-comparisons-14.png)
+
 Over-representation results are coloured by significance and sized by
 the number of genes:
 
@@ -327,14 +350,14 @@ the number of genes:
 plot_enrichment_grid(ora, n = 6)
 ```
 
-![](enrichment_files/figure-html/grid-ora-14.png)
+![](enrichment_files/figure-html/grid-ora-15.png)
 
 ``` r
 
 plot_enrichment_grid(gsea, n = 3, significance = "hide", flip = TRUE)
 ```
 
-![](enrichment_files/figure-html/grid-flip-15.png)
+![](enrichment_files/figure-html/grid-flip-16.png)
 
 ## One gene set: running score
 
@@ -357,7 +380,7 @@ plot_gsea_rank(
 )
 ```
 
-![](enrichment_files/figure-html/rank-16.png)
+![](enrichment_files/figure-html/rank-17.png)
 
 The band under the gene positions is the ranking metric along the list,
 as in the GSEA desktop plot: magenta where genes rank up (metric above
@@ -393,7 +416,7 @@ plot_gsea_rank(
 )
 ```
 
-![](enrichment_files/figure-html/rank-negative-17.png)
+![](enrichment_files/figure-html/rank-negative-18.png)
 
 `label = "selected"` names the genes given (`label.features`); `"none"`
 names none. `band = "none"` leaves the band out:
@@ -413,7 +436,7 @@ plot_gsea_rank(
 #> Warning: `label.features` not in the gene set: IFIT1
 ```
 
-![](enrichment_files/figure-html/rank-selected-18.png)
+![](enrichment_files/figure-html/rank-selected-19.png)
 
 A clusterProfiler `GSEA()` result holds the ranked list and the gene
 sets, so it is plotted directly; a gene set can also be named by its
@@ -437,4 +460,4 @@ plot_gsea_rank(
 )
 ```
 
-![](enrichment_files/figure-html/rank-cp-19.png)
+![](enrichment_files/figure-html/rank-cp-20.png)

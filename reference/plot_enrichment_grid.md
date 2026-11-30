@@ -13,6 +13,7 @@ gene sets of one or a few results, see
 plot_enrichment_grid(
   enrichment,
   terms = NULL,
+  comparisons = NULL,
   n = 5,
   fill = NULL,
   size = NULL,
@@ -24,6 +25,13 @@ plot_enrichment_grid(
   term.replace = NULL,
   wrap.width = 40,
   cols = NULL,
+  comparison.marker = c("none", "dot", "strip"),
+  comparison.cols = NULL,
+  comparison.group.cols = NULL,
+  comparison.group.side = c("opposite", "labels"),
+  term.group.cols = NULL,
+  term.group.side = c("opposite", "labels"),
+  group.bar.width = 3.5,
   flip = FALSE,
   cell.width = 0.18,
   cell.height = 0.18,
@@ -48,6 +56,14 @@ plot_enrichment_grid(
   \`term_id\`s): a character vector, or a named list (groups of rows).
   If NULL (default), the \`n\` most significant of each comparison,
   combined
+
+- comparisons:
+
+  Comparisons to show, in this order: a character vector, or a named
+  list (groups of comparisons, marked by bars and named, e.g.
+  \`list(Lymphoid = c("B", "NK"), Myeloid = c("CD14 Mono"))\`). If NULL
+  (default), all of them, in their level order. A comparison can be in
+  only one group
 
 - n:
 
@@ -116,6 +132,50 @@ plot_enrichment_grid(
   low to high (from the least to the most significant for adjusted
   p-values)
 
+- comparison.marker:
+
+  How each comparison is marked with its colour next to its name: "none"
+  (default), "dot" (a coloured dot) or "strip" (a colour strip), as the
+  groups of
+  [`DotPlot_bioToolkit`](https://j-y26.github.io/bioToolkit/reference/DotPlot_bioToolkit.md)
+
+- comparison.cols:
+
+  Colours of the comparison markers: NULL (default) for the colours
+  [`DimPlot_bioToolkit`](https://j-y26.github.io/bioToolkit/reference/DimPlot_bioToolkit.md)
+  gives the comparisons in their level order ("scanpy-20" up to 20), so
+  that cell types match their colours in an embedding; a qualitative
+  palette name, or colours named by comparison (or in level order)
+
+- comparison.group.cols:
+
+  Colours of the bars marking the groups of comparisons (a named list of
+  \`comparisons\`): NULL (default) for black bars, a qualitative palette
+  name, or colours named by group
+
+- comparison.group.side:
+
+  Side of the comparison groups: "opposite" (default; opposite the
+  comparison names: on top, or on the right with \`flip = TRUE\`) or
+  "labels" (beyond the comparison names)
+
+- term.group.cols:
+
+  Colours of the bars marking the groups of gene sets (a named list of
+  \`terms\`): NULL (default) for black bars, a qualitative palette name,
+  or colours named by group
+
+- term.group.side:
+
+  Side of the gene set groups: "opposite" (default; opposite the gene
+  set names: on the right, or on top with \`flip = TRUE\`) or "labels"
+  (beyond the gene set names)
+
+- group.bar.width:
+
+  Thickness of the bars marking the groups of gene sets and of
+  comparisons, in points, default is 3.5
+
 - flip:
 
   Whether to draw comparisons as rows and gene sets as columns, default
@@ -143,7 +203,8 @@ plot_enrichment_grid(
 
 A ggplot object; its source data
 ([`export_source_data`](https://j-y26.github.io/bioToolkit/reference/export_source_data.md))
-are the plotted rows of the standardized table
+are the plotted rows of the standardized table (with
+\`comparison_group\` when comparisons are grouped)
 
 ## See also
 
@@ -163,5 +224,10 @@ res <- lapply(list(A = gsea(), B = gsea(), C = gsea()), function(d) {
     d
 })
 plot_enrichment_grid(res, n = 4)
+
+# Comparisons in groups (bars), each marked by a coloured dot
+plot_enrichment_grid(res, n = 4,
+                     comparisons = list(G1 = c("A", "B"), G2 = "C"),
+                     comparison.marker = "dot")
 
 ```

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,6 +88,7 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_enrichment_grid</span><span class="op">(</span></span>
 <span>  <span class="va">enrichment</span>,</span>
 <span>  terms <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  comparisons <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  fill <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  size <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -99,6 +100,13 @@
 <span>  term.replace <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  wrap.width <span class="op">=</span> <span class="fl">40</span>,</span>
 <span>  cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  comparison.marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"dot"</span>, <span class="st">"strip"</span><span class="op">)</span>,</span>
+<span>  comparison.cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  comparison.group.cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  comparison.group.side <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"opposite"</span>, <span class="st">"labels"</span><span class="op">)</span>,</span>
+<span>  term.group.cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  term.group.side <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"opposite"</span>, <span class="st">"labels"</span><span class="op">)</span>,</span>
+<span>  group.bar.width <span class="op">=</span> <span class="fl">3.5</span>,</span>
 <span>  flip <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cell.width <span class="op">=</span> <span class="fl">0.18</span>,</span>
 <span>  cell.height <span class="op">=</span> <span class="fl">0.18</span>,</span>
@@ -123,6 +131,15 @@ a named list of them, one per comparison)</p></dd>
 `term_id`s): a character vector, or a named list (groups of
 rows). If NULL (default), the `n` most significant of each
 comparison, combined</p></dd>
+
+
+<dt id="arg-comparisons">comparisons<a class="anchor" aria-label="anchor" href="#arg-comparisons"></a></dt>
+<dd><p>Comparisons to show, in this order: a character vector,
+or a named list (groups of comparisons, marked by bars
+and named, e.g. `list(Lymphoid = c("B", "NK"),
+Myeloid = c("CD14 Mono"))`). If NULL (default), all of
+them, in their level order. A comparison can be in only
+one group</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -199,6 +216,56 @@ or colours from low to high (from the least to the most
 significant for adjusted p-values)</p></dd>
 
 
+<dt id="arg-comparison-marker">comparison.marker<a class="anchor" aria-label="anchor" href="#arg-comparison-marker"></a></dt>
+<dd><p>How each comparison is marked with its colour next
+to its name: "none" (default), "dot" (a coloured
+dot) or "strip" (a colour strip), as the groups of
+<code><a href="DotPlot_bioToolkit.html">DotPlot_bioToolkit</a></code></p></dd>
+
+
+<dt id="arg-comparison-cols">comparison.cols<a class="anchor" aria-label="anchor" href="#arg-comparison-cols"></a></dt>
+<dd><p>Colours of the comparison markers: NULL (default)
+for the colours <code><a href="DimPlot_bioToolkit.html">DimPlot_bioToolkit</a></code>
+gives the comparisons in their level order
+("scanpy-20" up to 20), so that cell types match
+their colours in an embedding; a qualitative
+palette name, or colours named by comparison (or in
+level order)</p></dd>
+
+
+<dt id="arg-comparison-group-cols">comparison.group.cols<a class="anchor" aria-label="anchor" href="#arg-comparison-group-cols"></a></dt>
+<dd><p>Colours of the bars marking the groups of
+comparisons (a named list of `comparisons`):
+NULL (default) for black bars, a qualitative
+palette name, or colours named by group</p></dd>
+
+
+<dt id="arg-comparison-group-side">comparison.group.side<a class="anchor" aria-label="anchor" href="#arg-comparison-group-side"></a></dt>
+<dd><p>Side of the comparison groups: "opposite"
+(default; opposite the comparison names: on
+top, or on the right with `flip = TRUE`) or
+"labels" (beyond the comparison names)</p></dd>
+
+
+<dt id="arg-term-group-cols">term.group.cols<a class="anchor" aria-label="anchor" href="#arg-term-group-cols"></a></dt>
+<dd><p>Colours of the bars marking the groups of gene sets
+(a named list of `terms`): NULL (default) for black
+bars, a qualitative palette name, or colours named by
+group</p></dd>
+
+
+<dt id="arg-term-group-side">term.group.side<a class="anchor" aria-label="anchor" href="#arg-term-group-side"></a></dt>
+<dd><p>Side of the gene set groups: "opposite" (default;
+opposite the gene set names: on the right, or on top
+with `flip = TRUE`) or "labels" (beyond the gene set
+names)</p></dd>
+
+
+<dt id="arg-group-bar-width">group.bar.width<a class="anchor" aria-label="anchor" href="#arg-group-bar-width"></a></dt>
+<dd><p>Thickness of the bars marking the groups of gene
+sets and of comparisons, in points, default is 3.5</p></dd>
+
+
 <dt id="arg-flip">flip<a class="anchor" aria-label="anchor" href="#arg-flip"></a></dt>
 <dd><p>Whether to draw comparisons as rows and gene sets as columns,
 default is FALSE</p></dd>
@@ -225,7 +292,8 @@ inches, default is 0.18</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A ggplot object; its source data (<code><a href="export_source_data.html">export_source_data</a></code>)
-        are the plotted rows of the standardized table</p>
+        are the plotted rows of the standardized table (with
+        `comparison_group` when comparisons are grouped)</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -246,6 +314,11 @@ inches, default is 0.18</p></dd>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_enrichment_grid</span><span class="op">(</span><span class="va">res</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_enrichment_grid-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># Comparisons in groups (bars), each marked by a coloured dot</span></span></span>
+<span class="r-in"><span><span class="fu">plot_enrichment_grid</span><span class="op">(</span><span class="va">res</span>, n <span class="op">=</span> <span class="fl">4</span>,</span></span>
+<span class="r-in"><span>                     comparisons <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>G1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, G2 <span class="op">=</span> <span class="st">"C"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                     comparison.marker <span class="op">=</span> <span class="st">"dot"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_enrichment_grid-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
