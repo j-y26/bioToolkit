@@ -425,6 +425,13 @@ padj_colour_guide <- function(limits,
 #'              rows). If NULL (default), the `n` most significant of each
 #'              comparison, combined
 #'
+#' @param comparisons Comparisons to show, in this order: a character vector,
+#'                    or a named list (groups of comparisons, marked by bars
+#'                    and named, e.g. `list(Lymphoid = c("B", "NK"),
+#'                    Myeloid = c("CD14 Mono"))`). If NULL (default), all of
+#'                    them, in their level order. A comparison can be in only
+#'                    one group
+#'
 #' @param n Number of top gene sets per comparison when `terms` is NULL,
 #'          default is 5
 #'
@@ -477,6 +484,42 @@ padj_colour_guide <- function(limits,
 #'             or colours from low to high (from the least to the most
 #'             significant for adjusted p-values)
 #'
+#' @param comparison.marker How each comparison is marked with its colour next
+#'                          to its name: "none" (default), "dot" (a coloured
+#'                          dot) or "strip" (a colour strip), as the groups of
+#'                          \code{\link{DotPlot_bioToolkit}}
+#'
+#' @param comparison.cols Colours of the comparison markers: NULL (default)
+#'                        for the colours \code{\link{DimPlot_bioToolkit}}
+#'                        gives the comparisons in their level order
+#'                        ("scanpy-20" up to 20), so that cell types match
+#'                        their colours in an embedding; a qualitative
+#'                        palette name, or colours named by comparison (or in
+#'                        level order)
+#'
+#' @param comparison.group.cols Colours of the bars marking the groups of
+#'                              comparisons (a named list of `comparisons`):
+#'                              NULL (default) for black bars, a qualitative
+#'                              palette name, or colours named by group
+#'
+#' @param comparison.group.side Side of the comparison groups: "opposite"
+#'                              (default; opposite the comparison names: on
+#'                              top, or on the right with `flip = TRUE`) or
+#'                              "labels" (beyond the comparison names)
+#'
+#' @param term.group.cols Colours of the bars marking the groups of gene sets
+#'                        (a named list of `terms`): NULL (default) for black
+#'                        bars, a qualitative palette name, or colours named by
+#'                        group
+#'
+#' @param term.group.side Side of the gene set groups: "opposite" (default;
+#'                        opposite the gene set names: on the right, or on top
+#'                        with `flip = TRUE`) or "labels" (beyond the gene set
+#'                        names)
+#'
+#' @param group.bar.width Thickness of the bars marking the groups of gene
+#'                        sets and of comparisons, in points, default is 3.5
+#'
 #' @param flip Whether to draw comparisons as rows and gene sets as columns,
 #'             default is FALSE
 #'
@@ -491,7 +534,8 @@ padj_colour_guide <- function(limits,
 #'            `enrichment` is not standardized yet (e.g. `comparison.col`)
 #'
 #' @return A ggplot object; its source data (\code{\link{export_source_data}})
-#'         are the plotted rows of the standardized table
+#'         are the plotted rows of the standardized table (with
+#'         `comparison_group` when comparisons are grouped)
 #'
 #' @examples
 #' set.seed(1)
@@ -503,6 +547,10 @@ padj_colour_guide <- function(limits,
 #'     d
 #' })
 #' plot_enrichment_grid(res, n = 4)
+#' # Comparisons in groups (bars), each marked by a coloured dot
+#' plot_enrichment_grid(res, n = 4,
+#'                      comparisons = list(G1 = c("A", "B"), G2 = "C"),
+#'                      comparison.marker = "dot")
 #'
 #' @seealso \code{\link{plot_enrichment_dots}},
 #'          \code{\link{plot_enrichment_bars}},
@@ -514,6 +562,7 @@ padj_colour_guide <- function(limits,
 plot_enrichment_grid <- function(
     enrichment,
     terms = NULL,
+    comparisons = NULL,
     n = 5,
     fill = NULL,
     size = NULL,
@@ -525,6 +574,13 @@ plot_enrichment_grid <- function(
     term.replace = NULL,
     wrap.width = 40,
     cols = NULL,
+    comparison.marker = c("none", "dot", "strip"),
+    comparison.cols = NULL,
+    comparison.group.cols = NULL,
+    comparison.group.side = c("opposite", "labels"),
+    term.group.cols = NULL,
+    term.group.side = c("opposite", "labels"),
+    group.bar.width = 3.5,
     flip = FALSE,
     cell.width = 0.18,
     cell.height = 0.18,
@@ -534,11 +590,24 @@ plot_enrichment_grid <- function(
 ) {
     significance <- match.arg(significance)
     padj.scale <- match.arg(padj.scale)
+    comparison.marker <- match.arg(comparison.marker)
+    comparison.group.side <- match.arg(comparison.group.side)
+    term.group.side <- match.arg(term.group.side)
     legend.position <- match.arg(legend.position)
     check_de_cutoffs(padj.cutoff, 0)
+    check_bar_width(group.bar.width)
     res <- as_enrichment(enrichment, ...)
     res$term <- replace_terms(res$term, term.replace)
     if (is.null(res$comparison)) res$comparison <- factor("Enrichment")
+    # Marker colours come from all comparisons (before `comparisons` picks
+    # some), so that a comparison keeps its colour in any subset
+    marker_cols <- if (comparison.marker != "none") {
+        group_colours(comparison.cols, droplevels(res$comparison), arg = "comparison.cols")$cols
+    }
+    # Comparisons shown, in order, with their groups; the top `n` gene sets
+    # are picked among these only
+    ct <- comparison_table(comparisons, levels(droplevels(res$comparison)))
+    res <- res[as.character(res$comparison) %in% ct$comparison, , drop = FALSE]
     has_nes <- any(!is.na(res$nes))
     if (is.null(fill)) fill <- if (has_nes) "nes" else "padj"
     fill <- match.arg(fill, c("nes", "padj"))
@@ -575,11 +644,12 @@ plot_enrichment_grid <- function(
     if (!flip) cell.height <- label_row_height(labels, cell.height, theme_sizes()$small)
 
     # One row per gene set and comparison
-    cmp <- levels(res$comparison)
+    cmp <- ct$comparison
     idx <- expand.grid(j = seq_len(nrow(ft)), i = seq_along(cmp))
     df <- data.frame(id = ft$id[idx$j], term = ft$feature[idx$j], comparison = cmp[idx$i],
                      stringsAsFactors = FALSE)
     if (!is.null(ft$feature_group)) df$term_group <- ft$feature_group[idx$j]
+    if (!is.null(ct$comparison_group)) df$comparison_group <- ct$comparison_group[idx$i]
     hit <- match(paste(df$comparison, df$term, sep = "\r"), paste(res$comparison, res$term, sep = "\r"))
     for (v in c("nes", "pvalue", "padj", "neg_log10_padj", "size", "gene_ratio", "count", "significant")) {
         df[[v]] <- res[[v]][hit]
@@ -647,17 +717,29 @@ plot_enrichment_grid <- function(
     term_f <- factor(df$id, levels = term_lv)
     cmp_f <- df$comparison
     grp <- if (!is.null(ft$feature_group)) factor(df$term_group, levels = levels(ft$feature_group))
+    cmp_grp <- df$comparison_group
     eng <- data.frame(size = ifelse(drawn, size_v, NA), fill = fill_v)
     if (!flip) {
         eng$x <- cmp_f
         eng$y <- term_f
+        eng$x_group <- cmp_grp
         eng$y_group <- grp
     } else {
         eng$x <- term_f
         eng$y <- cmp_f
         eng$x_group <- grp
+        eng$y_group <- cmp_grp
     }
     if (significance == "fade") eng$outline <- df$significant
+    # Marker colour of each row's comparison (drawn beside its name)
+    if (!is.null(marker_cols)) eng$strip <- unname(marker_cols[as.character(df$comparison)])
+    # Bar colours of the gene set and comparison groups (black by default)
+    term_bar_cols <- if (!is.null(grp)) {
+        group_bar_colours(term.group.cols, levels(droplevels(grp)), "term.group.cols")
+    }
+    cmp_bar_cols <- if (!is.null(cmp_grp)) {
+        group_bar_colours(comparison.group.cols, levels(cmp_grp), "comparison.group.cols")
+    }
     cmp_labels <- stats::setNames(cmp, cmp)
     p <- dot_grid_plot(
         eng,
@@ -682,12 +764,19 @@ plot_enrichment_grid <- function(
         na.value = "grey80",
         outline.labels = significance_labels(padj.cutoff),
         outline.title = "Significance",
+        strip.axis = if (!is.null(marker_cols)) (if (!flip) "x" else "y"),
+        strip.style = if (comparison.marker == "dot") "dot" else "strip",
         cell.width = cell.width,
         cell.height = cell.height,
+        x.group.side = if (!flip) comparison.group.side else term.group.side,
+        y.group.side = if (!flip) term.group.side else comparison.group.side,
+        x.group.cols = if (!flip) cmp_bar_cols else term_bar_cols,
+        y.group.cols = if (!flip) term_bar_cols else cmp_bar_cols,
+        bar.width = group.bar.width,
         legend.position = legend.position,
         bg = bg
     )
-    keep <- intersect(c("term_group", "term", "comparison", "nes", "pvalue", "padj", "size", "gene_ratio",
+    keep <- intersect(c("term_group", "term", "comparison_group", "comparison", "nes", "pvalue", "padj", "size", "gene_ratio",
                         "count", "significant"), names(df))
     attr(p, "source_data") <- df[, keep]
     p
@@ -712,6 +801,52 @@ replace_terms <- function(x,
     }
     for (i in seq_along(replace)) x <- gsub(names(replace)[i], replace[[i]], x, perl = TRUE)
     x
+}
+
+
+#' Comparisons of an enrichment grid, with their groups
+#'
+#' @param comparisons NULL (all of `available`), a character vector, or a
+#'                    named list of character vectors (groups)
+#'
+#' @param available Comparisons in the results, in level order
+#'
+#' @return A data frame with `comparison` (in plotting order) and, for a list,
+#'         `comparison_group` (a factor in list order)
+#'
+#' @keywords internal
+comparison_table <- function(comparisons,
+                             available) {
+    if (is.null(comparisons)) return(data.frame(comparison = available, stringsAsFactors = FALSE))
+    if (is.list(comparisons)) {
+        nm <- names(comparisons)
+        if (is.null(nm) || any(!nzchar(nm)) || anyDuplicated(nm)) {
+            stop("A list of `comparisons` must have unique names, which label the groups", call. = FALSE)
+        }
+        comparisons <- lapply(comparisons, function(x) unique(as.character(unlist(x))))
+        ct <- data.frame(
+            comparison = unlist(comparisons, use.names = FALSE),
+            comparison_group = factor(rep(nm, lengths(comparisons)), levels = nm),
+            stringsAsFactors = FALSE
+        )
+    } else {
+        ct <- data.frame(comparison = unique(as.character(comparisons)), stringsAsFactors = FALSE)
+    }
+    # A comparison is one column of the grid, so it can sit in one group only
+    dup <- unique(ct$comparison[duplicated(ct$comparison)])
+    if (length(dup)) {
+        stop("Comparison(s) in more than one group of `comparisons`: ", paste(dup, collapse = ", "),
+             call. = FALSE)
+    }
+    missing <- setdiff(ct$comparison, available)
+    if (length(missing)) {
+        warning(length(missing), " comparison(s) not in the results are left out: ",
+                paste(missing, collapse = ", "), call. = FALSE)
+        ct <- ct[ct$comparison %in% available, , drop = FALSE]
+    }
+    if (nrow(ct) == 0) stop("None of `comparisons` are in the results", call. = FALSE)
+    if (!is.null(ct$comparison_group)) ct$comparison_group <- droplevels(ct$comparison_group)
+    ct
 }
 
 

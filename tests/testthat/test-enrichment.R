@@ -64,6 +64,35 @@ test_that("plot_enrichment_grid picks the top sets of each comparison", {
     expect_error(plot_enrichment_grid(res, fill = "nes", size = "count"), "no `count`")
 })
 
+test_that("plot_enrichment_grid picks, groups and marks comparisons", {
+    res <- list(KO = fgsea_fixture(1), Het = fgsea_fixture(2), Dbl = fgsea_fixture(3))
+    # A subset, in the order given
+    p <- plot_enrichment_grid(res, n = 2, comparisons = c("Dbl", "KO"))
+    expect_equal(levels(attr(p, "source_data")$comparison), c("Dbl", "KO"))
+    # Groups: bars and a comparison_group column; markers keep the colours of
+    # all comparisons
+    p <- plot_enrichment_grid(res, n = 2, comparisons = list(Mut = c("KO", "Dbl"), Ctl = "Het"),
+                              comparison.marker = "dot")
+    src <- attr(p, "source_data")
+    expect_equal(levels(src$comparison), c("KO", "Dbl", "Het"))
+    expect_equal(as.character(unique(src$comparison_group)), c("Mut", "Ctl"))
+    default_cols <- default_colours(3)
+    marker <- p$layers[[1]]$data
+    expect_equal(unique(marker$strip[marker$x == "Dbl"]), default_cols[3])
+    expect_s3_class(ggplot_build(p), "ggplot_built")
+    # Flipped, with strips and coloured bars on both sides
+    p <- plot_enrichment_grid(res, terms = list(A = "Hypoxia", B = "TNFA signaling via NFKB"),
+                              comparisons = list(Mut = c("KO", "Dbl"), Ctl = "Het"),
+                              comparison.marker = "strip", term.group.cols = "scanpy-20",
+                              comparison.group.cols = c(Mut = "red", Ctl = "blue"), flip = TRUE)
+    expect_s3_class(ggplot_build(p), "ggplot_built")
+    expect_warning(plot_enrichment_grid(res, n = 2, comparisons = c("KO", "WT")), "not in the results")
+    expect_error(plot_enrichment_grid(res, comparisons = list(a = "KO", b = "KO")), "more than one group")
+    expect_error(suppressWarnings(plot_enrichment_grid(res, comparisons = "WT")), "None of `comparisons`")
+    expect_error(plot_enrichment_grid(res, n = 2, comparison.marker = "dot", comparison.cols = c("red", "blue")),
+                 "2 colours")
+})
+
 ora_fixture <- function(seed = 1) {
     set.seed(seed)
     k <- sample(5:40, 12)
