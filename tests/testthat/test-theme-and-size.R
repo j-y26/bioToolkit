@@ -55,6 +55,57 @@ test_that("italic_labels sets only genes in italics", {
     expect_equal(italic_labels("HLA-DRA")[[1]], quote(italic("HLA-DRA")))
 })
 
+test_that("rich_labels reads italics, bold, superscripts and subscripts", {
+    # No markup and no genes: the labels are returned as they are
+    expect_identical(rich_labels(c("WT", "PAB_1wk", "*")), c("WT", "PAB_1wk", "*"))
+    out <- rich_labels(c("WT", "*Atrx* cKO"))
+    expect_true(is.expression(out))
+    expect_equal(out[[1]], "WT")
+    expect_equal(out[[2]], quote(italic("Atrx") * " cKO"))
+    # A superscript gives every label an invisible one, for a common baseline
+    geno <- rich_labels(c("WT", "*Kdm8*^fl/fl^"))
+    expect_equal(geno[[1]], quote("WT" * vphantom("" ^ "X")))
+    expect_equal(geno[[2]], quote(italic("Kdm8") * "" ^ "fl/fl" * vphantom("" ^ "X")))
+    expect_equal(rich_labels("CD45~high~")[[1]], quote("CD45" * "" ["high"] * vphantom("" ["X"])))
+    # Bold throughout: italics become bold italics
+    expect_equal(rich_labels("*Atrx* KO", bold = TRUE)[[1]], quote(bolditalic("Atrx") * bold(" KO")))
+    expect_equal(rich_labels("**a** b")[[1]], quote(bold("a") * " b"))
+    # Genes without markup are italic; labels with markup follow it
+    genes <- rich_labels(c("Cd3e", "*Atrx* cKO"), is.gene = TRUE)
+    expect_equal(genes[[1]], quote(italic("Cd3e")))
+    expect_equal(genes[[2]], quote(italic("Atrx") * " cKO"))
+    # Escaped markers are drawn as they are
+    expect_identical(rich_labels("a\\*b*"), "a*b*")
+    expect_equal(rich_labels(c("a\\*b*", "*c*"))[[1]], "a*b*")
+    # Line breaks with markup are stacked
+    expect_equal(
+        rich_labels("*Atrx*\nKO")[[1]],
+        quote(atop(displaystyle(italic("Atrx")), displaystyle("KO")))
+    )
+    expect_identical(strip_markup(c("*Kdm8*^fl/fl^; *Myh6*-Cre", "**B** \\*")), c("Kdm8fl/fl; Myh6-Cre", "B *"))
+    # Legend titles: bold with markup, plain strings left to the theme
+    expect_identical(bold_title("Value\n(z-score)"), "Value\n(z-score)")
+    expect_equal(bold_title("*Atrx* CPM"), quote(bolditalic("Atrx") * bold(" CPM")))
+})
+
+test_that("markup is drawn in heatmap strips, legends and labels", {
+    set.seed(1)
+    m <- matrix(rnorm(24), 4, dimnames = list(paste0("G", 1:4), paste0("S", 1:6)))
+    cd <- data.frame(
+        genotype = rep(c("WT", "*Kdm8*^fl/fl^"), each = 3),
+        region = rep(c("*Atrx* RV", "LV"), 3),
+        row.names = colnames(m)
+    )
+    p <- plot_heatmap(m, column.data = cd, group.by = "genotype", split.by = "region")
+    # The strips get expressions, bold throughout
+    strips <- p$facet$params$labeller(data.frame(x_group = c("*Atrx* RV", "LV", ".strip")))
+    expect_equal(strips[[1]][[1]][[1]], quote(bolditalic("Atrx") * bold(" RV")))
+    expect_identical(strips[[1]][[3]][[1]], "")
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off())
+    expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
+})
+
 test_that("panel_size_theme returns the expected units", {
     th <- panel_size_theme(2, 3, ncol = 2, nrow = 1, panel.spacing = 0.1)
     expect_equal(as.numeric(th$panel.widths), c(2, 2))

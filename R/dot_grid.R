@@ -255,18 +255,19 @@ dot_grid_plot <- function(df,
             b <- b[b != strip_level]
             lab <- unname(labels[b])
             it <- if (length(italic) == 1 && is.null(names(italic))) rep(italic, length(b)) else italic[b]
-            italic_labels(lab, unname(!is.na(it) & it))
+            # Labels with markup follow it; the others are italic for genes
+            rich_labels(lab, unname(!is.na(it) & it))
         }
     }
     no_strip <- function(lim) lim[lim != strip_level]
 
     # Column-group labels that are wider than their panel are turned upright,
     # so that neighbouring labels never overlap. Widths are estimated from the
-    # number of characters (bold text, about 0.6 em per character)
+    # number of characters drawn (bold text, about 0.6 em per character)
     x_group_angle <- 0
     if (has_x_group) {
         real <- xg_lv != strip_level
-        label_w <- nchar(xg_lv[real]) * 0.6 * sz$small / 72
+        label_w <- nchar(strip_markup(xg_lv[real])) * 0.6 * sz$small / 72
         if (any(label_w > widths[real] + spacing)) x_group_angle <- getOption("bt.angle", 90)
     }
 
@@ -322,6 +323,7 @@ dot_grid_plot <- function(df,
             scale_colour_manual(
                 values = lab_cols,
                 breaks = lab_lv,
+                labels = rich_labels,
                 name = bold_title(strip.title),
                 guide = guide_legend(
                     order = 2,
@@ -504,7 +506,8 @@ dot_grid_plot <- function(df,
             scales = "free",
             space = "free",
             switch = switch,
-            labeller = as_labeller(function(x) ifelse(x == strip_level, "", x))
+            # Group names read markup; the marker facet has no name
+            labeller = markup_labeller(blank = strip_level)
         )
         # Facets that exist only to hold the strip have no label
         if (!has_x_group) p <- p + theme(strip.text.x = element_blank())

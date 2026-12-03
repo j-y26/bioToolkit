@@ -1,3 +1,27 @@
+# bioToolkit (development version)
+
+## Labels
+
+* Labels read a small markup, so that part of a label can be set in italics
+  (a gene in a genotype or condition), in bold, or raised / lowered:
+  `*italic*`, `**bold**`, `^superscript^`, `~subscript~`, e.g.
+  `"*Kdm8*^fl/fl^; *Myh6*-Cre"`. Read in the column, feature, group and block
+  names and legend keys and titles of `plot_heatmap()`,
+  `DotPlot_bioToolkit()` and `DoHeatmap_bioToolkit()`, and in the panel
+  titles, region groups and legend title of `plot_profile_heatmap()`. Labels
+  without a complete pair of markers are drawn as before.
+* New `rich_labels()`: the same markup for the scales of any ggplot.
+  `italic_labels()` also reads it.
+
+## Legends
+
+* New `save_legend()`: saves the legend of a figure on its own, as
+  `<path>/<name>.pdf` / `.png`, for figures that share one legend; with
+  `ncol`, one version per number of columns (`<name>_ncol2`, ...).
+* `extract_legend()` gains `ncol` (keys of legends of groups in columns,
+  keeping their other settings) and takes ComplexHeatmap figures (e.g. from
+  `plot_profile_heatmap()`), giving the legends `draw()` shows beside them.
+
 # bioToolkit 1.5.0
 
 ## Saving figures

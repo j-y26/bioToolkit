@@ -128,6 +128,32 @@ test_that("plot_profile_heatmap shares row order and scale across panels", {
     expect_error(plot_profile_heatmap(mats, upstream = 1000, titles = "a"), "one title per matrix")
 })
 
+test_that("plot_profile_heatmap reads markup and gives its legend", {
+    skip_if_not_installed("EnrichedHeatmap")
+    skip_if_not_installed("circlize")
+    mats <- sim_profiles()
+    ht <- plot_profile_heatmap(
+        mats,
+        upstream = 1000,
+        legend.title = "*Atrx* CPM",
+        titles = c("WT", "*Atrx* cKO"),
+        row.split = rep(c("*Atrx* bound", "Other"), each = 20)
+    )
+    expect_equal(ht@ht_list$KO@column_title[[1]], quote(italic("Atrx") * " cKO"))
+    expect_equal(ht@ht_list$WT@row_title[[1]], quote(italic("Atrx") * " bound"))
+    expect_equal(ht@ht_list$WT@matrix_legend_param$title, quote(bolditalic("Atrx") * bold(" CPM")))
+
+    # The colour legend of the shared scale, once
+    lg <- extract_legend(ht)
+    expect_s4_class(lg, "Legends")
+    dir <- file.path(tempdir(), "profile_legends")
+    files <- save_legend(ht, dir, "cpm", formats = "pdf")
+    expect_identical(files, file.path(dir, "cpm.pdf"))
+    expect_true(file.exists(files))
+    expect_message(save_legend(ht, dir, "cpm", ncol = 2, formats = "pdf"), "no legend of groups")
+    expect_error(save_legend(lg, dir, "cpm", ncol = 2), "already built")
+})
+
 test_that("profile_panel_width widens panels whose axis labels would overlap", {
     ref <- profile_layout(120, 3000, 3000, 0)
     w_ref <- profile_panel_width(profile_axis(ref, NULL), ref, 9)

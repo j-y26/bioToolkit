@@ -86,9 +86,10 @@
 #' @param row.split.cols Colours of the groups of regions (bars and profile
 #'                       lines), as `group.cols`
 #'
-#' @param titles Panel titles, default is the names of `mats`. A
-#'               \code{ComplexHeatmap::gt_render()} vector allows markdown,
-#'               e.g. italic gene names: `gt_render(c("WT", "*Atrx* cKO"))`
+#' @param titles Panel titles, default is the names of `mats`. Titles, the
+#'               names of `row.split` groups and `legend.title` read the
+#'               markup of \code{\link{rich_labels}}, e.g. italic gene names:
+#'               `c("WT", "*Atrx* cKO")`
 #'
 #' @param legend.title Title of the colour legend, default is "Signal"
 #'
@@ -169,6 +170,11 @@ plot_profile_heatmap <- function(mats,
     if (length(titles) != length(mats)) {
         stop("`titles` must have one title per matrix", call. = FALSE)
     }
+    # Titles, group names and the legend title read markup (gt_render()
+    # titles are drawn by ComplexHeatmap as they are)
+    if (!inherits(titles, "gridtext")) titles <- rich_labels(titles)
+    group_titles <- if (!is.null(groups)) rich_labels(levels(groups))
+    legend.title <- bold_title(legend.title)
 
     # One colour scale for all panels
     col_fun <- profile_colour_fun(
@@ -243,7 +249,7 @@ plot_profile_heatmap <- function(mats,
             row_order = ord,
             row_split = groups,
             # Groups of regions named on the first panel only
-            row_title = if (first && !is.null(groups)) "%s" else NULL,
+            row_title = if (first) group_titles else NULL,
             row_title_rot = 0,
             row_title_gp = grid::gpar(fontsize = sz$small),
             left_annotation = if (first) bars else NULL,

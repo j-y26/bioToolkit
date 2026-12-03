@@ -219,16 +219,24 @@ p_dot <- DotPlot_bioToolkit(
 extract_legend(p_dot, title.position = "left")
 ```
 
+#### `ncol`
+
+The keys of a legend of groups in columns; the keys keep their settings,
+such as their size. Colour bars are left as they are:
+
+```{r legend-ncol}
+extract_legend(p, ncol = 2)
+```
+
 #### Restyled
 
-Any theme setting of the legend through `...`, e.g. smaller text, more space
-between keys, two columns of keys (a ggplot2 guide):
+Any theme setting of the legend through `...`, e.g. smaller text and more
+space between keys:
 
 ```{r legend-restyled}
-two_cols <- guide_legend(ncol = 2, override.aes = list(size = 3))
-p_two_cols <- p + guides(colour = two_cols)
 extract_legend(
-    p_two_cols,
+    p,
+    ncol = 2,
     legend.text = element_text(size = 8),
     legend.key.spacing.y = unit(2, "pt"),
     legend.key.spacing.x = unit(8, "pt")
@@ -260,6 +268,19 @@ the legend, `<path>_withLegend.pdf` / `.png` with it and, with
 
 ```{r legend-set, eval = FALSE}
 save_figure_set(p_cond, "figures/umap_condition", legend.file = TRUE)
+```
+
+When several figures share one legend (e.g. the cell type colours of every
+panel), `save_legend()` saves it once, in a folder of its own:
+`<path>/<name>.pdf` / `.png`. With `ncol`, it writes one version per number
+of columns instead, `<name>_ncol1`, `<name>_ncol2`, ..., to pick from when
+laying out the figure:
+
+```{r legend-save-legend, eval = FALSE}
+save_legend(p, "figures/legends", "cell_type")
+save_legend(p, "figures/legends", "cell_type", ncol = c(1, 2, 3))
+# Changed first with extract_legend(), then saved
+save_legend(extract_legend(p_cond, direction = "horizontal"), "figures/legends", "condition")
 ```
 
 ## ComplexHeatmap figures
@@ -313,6 +334,15 @@ With `legends`, build the heatmap without its own legends
 (`show_heatmap_legend = FALSE`, and `show_legend = FALSE` in its
 annotations), or they are drawn as well.
 
+`extract_legend()` and `save_legend()` also take a heatmap that draws its
+own legends, e.g. from `plot_profile_heatmap()`: they give the legends
+`draw()` shows beside it, with the heatmap's own colour scale and settings.
+
+```{r complexheatmap-legend, eval = FALSE}
+ht_own <- Heatmap(z, name = "z", col = z_cols)
+save_legend(ht_own, "figures/legends", "z_score")
+```
+
 ## Source data
 
 Journals increasingly ask for the data behind each figure.
@@ -353,6 +383,30 @@ ggplot(df, aes(value, feature)) +
 Symbols are drawn as given: human genes are upper case (`CD3E`), mouse and
 rat genes title case (`Cd3e`). Check the case of your object's gene names
 before passing features.
+
+### Italics within a label
+
+Labels can set part of their text in italics, e.g. a gene in a genotype or
+a condition, with a small markup: `*italic*`, `**bold**`, `^superscript^`
+and `~subscript~`. The labels of bioToolkit plots read it (sample, group
+and block names, legend keys and titles); for your own ggplots,
+`rich_labels()` does the same for a scale. Labels without a complete pair
+of markers are drawn as they are, so underscores in sample names and a lone
+`*` are never markup; `\\*` draws an asterisk.
+
+```{r markup}
+geno <- data.frame(
+    genotype = c("WT", "*Kdm8*^fl/fl^", "*Kdm8*^fl/fl^; *Myh6*-Cre"),
+    value = c(1, 1.4, 2.6)
+)
+# Listed top to bottom (ggplot2 draws the first level at the bottom)
+geno$genotype <- factor(geno$genotype, levels = rev(geno$genotype))
+ggplot(geno, aes(value, genotype)) +
+    geom_col(width = 0.6) +
+    scale_y_discrete(labels = rich_labels) +
+    theme_bioToolkit() +
+    panel_size_theme(2, 1)
+```
 
 ## Colours {#colours}
 

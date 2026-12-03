@@ -72,9 +72,10 @@ colours. Not used with `row.split`}
 \item{row.split.cols}{Colours of the groups of regions (bars and profile
 lines), as `group.cols`}
 
-\item{titles}{Panel titles, default is the names of `mats`. A
-\code{ComplexHeatmap::gt_render()} vector allows markdown,
-e.g. italic gene names: `gt_render(c("WT", "*Atrx* cKO"))`}
+\item{titles}{Panel titles, default is the names of `mats`. Titles, the
+names of `row.split` groups and `legend.title` read the
+markup of \code{\link{rich_labels}}, e.g. italic gene names:
+`c("WT", "*Atrx* cKO")`}
 
 \item{legend.title}{Title of the colour legend, default is "Signal"}
 

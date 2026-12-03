@@ -638,11 +638,23 @@ heatmap_long <- function(sv,
 #' @keywords internal
 heatmap_facet <- function(rows,
                           label.side = "right") {
+    # Block names read markup (e.g. a genotype with italic gene names)
     if (rows) {
-        facet_grid(rows = vars(.data$row_block), cols = vars(.data$block), scales = "free",
-                   space = "free", switch = if (label.side == "right") "y" else NULL)
+        facet_grid(
+            rows = vars(.data$row_block),
+            cols = vars(.data$block),
+            scales = "free",
+            space = "free",
+            switch = if (label.side == "right") "y" else NULL,
+            labeller = markup_labeller()
+        )
     } else {
-        facet_grid(cols = vars(.data$block), scales = "free_x", space = "free_x")
+        facet_grid(
+            cols = vars(.data$block),
+            scales = "free_x",
+            space = "free_x",
+            labeller = markup_labeller()
+        )
     }
 }
 
@@ -878,10 +890,21 @@ heatmap_marker_row <- function(cl,
     guide <- if (legend) guide_legend(order = 2, override.aes = list(size = 3)) else "none"
     p <- p +
         (if (style == "dot") {
-            scale_colour_manual(values = group_cols, drop = TRUE, name = title, guide = guide)
+            scale_colour_manual(
+                values = group_cols,
+                drop = TRUE,
+                labels = rich_labels,
+                name = bold_title(title),
+                guide = guide
+            )
         } else {
-            scale_fill_manual(values = group_cols, drop = TRUE, name = title,
-                              guide = if (legend) guide_legend(order = 2) else "none")
+            scale_fill_manual(
+                values = group_cols,
+                drop = TRUE,
+                labels = rich_labels,
+                name = bold_title(title),
+                guide = if (legend) guide_legend(order = 2) else "none"
+            )
         }) +
         scale_y_continuous(limits = c(-0.5, 0.5), expand = expansion(0), breaks = NULL) +
         heatmap_facet(FALSE) +
@@ -906,8 +929,13 @@ heatmap_annotation_row <- function(cl,
         heatmap_blank_blocks(cl) +
         geom_tile(data = d, aes(x = .data$x, y = .data$y, fill = .data$value), width = 1, height = 1,
                   colour = NA) +
-        scale_fill_manual(values = colours, drop = TRUE, name = annotation,
-                          guide = guide_legend(order = 3)) +
+        scale_fill_manual(
+            values = colours,
+            drop = TRUE,
+            labels = rich_labels,
+            name = bold_title(annotation),
+            guide = guide_legend(order = 3)
+        ) +
         scale_y_continuous(limits = c(-0.5, 0.5), expand = expansion(0), breaks = NULL) +
         heatmap_facet(FALSE) +
         heatmap_frame(cl, 0.09, split.gap, bg) +
@@ -938,7 +966,7 @@ heatmap_blank_blocks <- function(cl) {
 heatmap_block_labels <- function(cl,
                                  sz,
                                  bar.width = 3.5) {
-    label_w <- nchar(cl$blocks) * 0.6 * sz$small / 72
+    label_w <- nchar(strip_markup(cl$blocks)) * 0.6 * sz$small / 72
     upright <- any(label_w > cl$widths + 0.04)
     theme(strip.text.x.top = element_text(
         size = sz$small,

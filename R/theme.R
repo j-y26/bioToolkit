@@ -209,7 +209,13 @@ theme_bioToolkit <- function(type = c("axis", "grid", "embedding"),
 #'
 #' @keywords internal
 bold_title <- function(x) {
-    if (is.null(x) || is.character(x)) return(x)
+    if (is.null(x)) return(x)
+    if (is.character(x)) {
+        # A title with markup becomes an expression, bold throughout; plain
+        # strings are left to the theme
+        if (length(x) == 1 && has_markup(x)) return(rich_labels(x, bold = TRUE)[[1]])
+        return(unescape_markup(x))
+    }
     if (is.expression(x)) x <- x[[1]]
     if (is.call(x) && identical(x[[1]], as.name("italic"))) x[[1]] <- as.name("bolditalic")
     if (is.call(x) && as.character(x[[1]]) %in% c("bold", "bolditalic")) return(x)
@@ -224,7 +230,8 @@ bold_title <- function(x) {
 #'              and plain otherwise, and can be passed directly as the `labels`
 #'              of a discrete scale. Labels are used as they are: the case of
 #'              gene symbols (e.g. "CD3E" in human, "Cd3e" in mouse and rat) is
-#'              not changed.
+#'              not changed. Labels with markup (see \code{\link{rich_labels}})
+#'              follow their markup.
 #'
 #' @param x Character vector of labels
 #'
@@ -241,10 +248,78 @@ bold_title <- function(x) {
 #'     geom_point() +
 #'     scale_y_discrete(labels = function(x) italic_labels(x, x != "nCount_RNA"))
 #'
+#' @seealso \code{\link{rich_labels}}
+#'
 #' @export
 #'
 italic_labels <- function(x,
                           is.gene = TRUE) {
+    as.expression(rich_labels(x, is.gene = is.gene))
+}
+
+
+#' @title Labels with markup: italics, bold, superscripts
+#'
+#' @description Reads a small markup in labels and turns them into plotmath
+#'              expressions, so that part of a label can be set in italics
+#'              (a gene name in a genotype or a condition), in bold, or
+#'              raised or lowered. The labels of bioToolkit plots (column and
+#'              feature names, group and block names, legend titles and keys)
+#'              are read this way; this function does the same for any
+#'              ggplot scale or facet.
+#'
+#' @param x Character vector of labels
+#'
+#' @param is.gene Whether each label without markup is a gene, set in italics:
+#'                a single TRUE / FALSE for all, a logical vector along `x`,
+#'                or a logical vector named by label (labels missing from it
+#'                are plain). Default is FALSE
+#'
+#' @param bold Whether the labels are bold throughout (e.g. strip text or
+#'             legend titles), default is FALSE. A theme's bold face does not
+#'             apply to plotmath expressions, so it is set here
+#'
+#' @details
+#' The markup:
+#' \itemize{
+#'   \item `*text*` in italics, e.g. `"*Atrx* cKO"`;
+#'   \item `**text**` in bold;
+#'   \item `^text^` raised (superscript), `~text~` lowered (subscript), e.g.
+#'         `"*Kdm8*^fl/fl^; *Myh6*-Cre"`, `"CD45~high~"`.
+#' }
+#' Only labels with a complete pair are read; any other label is drawn as it
+#' is, so a lone "*" or the underscores of sample names (`"PAB_1wk"`) are
+#' never markup. A backslash keeps a marker as it is: in R, `"a\\\\*b*"`
+#' draws "a*b*". Italics and bold cannot be nested in each other; the contents of
+#' a superscript or subscript can be italic or bold.
+#'
+#' When any label of `x` has a superscript (or subscript), every label gets an
+#' invisible one of the same height, so that the labels of an axis keep a
+#' common baseline. Labels with markup and line breaks are drawn as centred
+#' lines (plotmath has no line breaks).
+#'
+#' @return The labels unchanged (but for escaped markers) when none has
+#'         markup and none is a gene; otherwise an expression vector, one
+#'         element per label
+#'
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(
+#'     genotype = c("WT", "*Kdm8*^fl/fl^; *Myh6*-Cre"),
+#'     value = c(1, 2)
+#' )
+#' ggplot(df, aes(genotype, value)) +
+#'     geom_col() +
+#'     scale_x_discrete(labels = rich_labels)
+#' rich_labels(c("WT", "*Atrx* cKO"))
+#'
+#' @seealso \code{\link{italic_labels}}
+#'
+#' @export
+#'
+rich_labels <- function(x,
+                        is.gene = FALSE,
+                        bold = FALSE) {
     x <- as.character(x)
     if (!is.null(names(is.gene))) {
         flag <- is.gene[x]
@@ -252,9 +327,219 @@ italic_labels <- function(x,
     } else {
         is.gene <- rep_len(as.logical(is.gene), length(x))
     }
-    # bquote() keeps any character in a label, where parse() would fail on
-    # symbols such as "-" or "'"
-    as.expression(lapply(seq_along(x), function(i) {
-        if (isTRUE(is.gene[i])) bquote(italic(.(x[i]))) else x[i]
-    }))
+    is.gene <- !is.na(is.gene) & is.gene
+    marked <- has_markup(x)
+    if (!any(marked) && !any(is.gene)) return(unescape_markup(x))
+
+    calls <- lapply(seq_along(x), function(i) {
+        if (is.na(x[i])) return(NA_character_)
+        markup_label(x[i], bold = bold, italic = is.gene[i] && !marked[i])
+    })
+    # An invisible superscript / subscript on every label (zero width) gives
+    # all labels the same height, so that they share a baseline
+    protected <- protect_escapes(x[marked])
+    phantoms <- list(
+        if (any(grepl("\\^.+?\\^", protected, perl = TRUE))) quote(vphantom("" ^ "X")),
+        if (any(grepl("~.+?~", protected, perl = TRUE))) quote(vphantom("" ["X"]))
+    )
+    for (ph in Filter(Negate(is.null), phantoms)) {
+        calls <- lapply(calls, function(cl) {
+            if (identical(cl, NA_character_)) return(cl)
+            bquote(.(cl) * .(ph))
+        })
+    }
+    as.expression(calls)
+}
+
+
+# Markup read in labels. At each place "**" is tried before "*"; pairs are
+# matched shortest first. The four groups are bold, italic, superscript and
+# subscript
+MARKUP_PATTERN <- "\\*\\*(.+?)\\*\\*|\\*(.+?)\\*|\\^(.+?)\\^|~(.+?)~"
+
+# Escaped markers ("\*", "\^", "\~") are swapped for private-use characters
+# while the markup is read, and swapped back in the text drawn
+MARKUP_ESCAPES <- c("\\*" = "\uE001", "\\^" = "\uE002", "\\~" = "\uE003")
+
+
+#' Escaped markers swapped out of (or back into) labels
+#'
+#' @param x Character vector
+#'
+#' @return `x` with escaped markers as placeholders (`protect_escapes()`), or
+#'         with placeholders and escapes as the plain marker
+#'         (`unescape_markup()`)
+#'
+#' @keywords internal
+protect_escapes <- function(x) {
+    for (i in seq_along(MARKUP_ESCAPES)) {
+        x <- gsub(names(MARKUP_ESCAPES)[i], MARKUP_ESCAPES[[i]], x, fixed = TRUE)
+    }
+    x
+}
+
+
+#' @rdname protect_escapes
+#' @keywords internal
+unescape_markup <- function(x) {
+    x <- protect_escapes(x)
+    for (i in seq_along(MARKUP_ESCAPES)) {
+        x <- gsub(MARKUP_ESCAPES[[i]], substring(names(MARKUP_ESCAPES)[i], 2), x, fixed = TRUE)
+    }
+    x
+}
+
+
+#' Whether labels have markup
+#'
+#' @param x Character vector
+#'
+#' @return A logical vector along `x` (FALSE for NA)
+#'
+#' @keywords internal
+has_markup <- function(x) {
+    x <- as.character(x)
+    !is.na(x) & grepl(MARKUP_PATTERN, protect_escapes(x), perl = TRUE)
+}
+
+
+#' Labels without their markup
+#'
+#' The text that is drawn, for estimates of label widths.
+#'
+#' @param x Character vector
+#'
+#' @return `x` with the markers removed
+#'
+#' @keywords internal
+strip_markup <- function(x) {
+    x <- protect_escapes(as.character(x))
+    repeat {
+        stripped <- gsub(MARKUP_PATTERN, "\\1\\2\\3\\4", x, perl = TRUE)
+        if (identical(stripped, x)) break
+        x <- stripped
+    }
+    unescape_markup(x)
+}
+
+
+#' One label with markup as a plotmath expression
+#'
+#' @param s A string
+#'
+#' @param bold,italic Face of the text outside markup
+#'
+#' @return A plotmath call (or a string, for a label without markup in the
+#'         plain face); lines are stacked with `atop()`
+#'
+#' @keywords internal
+markup_label <- function(s,
+                         bold = FALSE,
+                         italic = FALSE) {
+    lines <- strsplit(protect_escapes(s), "\n", fixed = TRUE)[[1]]
+    if (!length(lines)) return("")
+    calls <- lapply(lines, function(l) {
+        cl <- markup_call(l, bold = bold, italic = italic)
+        if (is.null(cl)) "" else cl
+    })
+    if (length(calls) == 1) return(calls[[1]])
+    # displaystyle() keeps every line at full size inside atop()
+    Reduce(function(a, b) bquote(atop(displaystyle(.(a)), displaystyle(.(b)))), calls)
+}
+
+
+#' A piece of a label (escapes protected) as a plotmath call
+#'
+#' The first pair of markers is drawn in its style; the text before it, and
+#' the rest (read in turn), in the current face.
+#'
+#' @param s A string, escapes protected
+#'
+#' @param bold,italic Current face
+#'
+#' @return A plotmath call or string, or NULL for an empty string
+#'
+#' @keywords internal
+markup_call <- function(s,
+                        bold = FALSE,
+                        italic = FALSE) {
+    m <- regexpr(MARKUP_PATTERN, s, perl = TRUE)
+    if (m == -1) return(markup_text(s, bold, italic))
+    start <- as.integer(m)
+    end <- start + attr(m, "match.length")
+    caps <- attr(m, "capture.start")[1, ]
+    lens <- attr(m, "capture.length")[1, ]
+    # The group that matched: 1 bold, 2 italic, 3 superscript, 4 subscript
+    k <- which(caps > 0)[1]
+    inner <- substr(s, caps[k], caps[k] + lens[k] - 1)
+    styled <- switch(
+        k,
+        markup_call(inner, bold = TRUE, italic = italic),
+        markup_call(inner, bold = bold, italic = TRUE),
+        # Raised or lowered on an empty base, so that it does not bind to the
+        # text before it
+        bquote("" ^ .(markup_call(inner, bold, italic))),
+        bquote("" [.(markup_call(inner, bold, italic))])
+    )
+    pieces <- list(
+        markup_text(substr(s, 1, start - 1), bold, italic),
+        styled,
+        markup_call(substring(s, end), bold, italic)
+    )
+    pieces <- Filter(Negate(is.null), pieces)
+    # Pieces side by side ("*" in plotmath)
+    Reduce(function(a, b) bquote(.(a) * .(b)), pieces)
+}
+
+
+#' Text of a label in a face, as plotmath
+#'
+#' @param s A string, escapes protected
+#'
+#' @param bold,italic Face
+#'
+#' @return A string (plain face), a call of `bold()`, `italic()` or
+#'         `bolditalic()`, or NULL for an empty string
+#'
+#' @keywords internal
+markup_text <- function(s,
+                        bold,
+                        italic) {
+    if (!nzchar(s)) return(NULL)
+    s <- unescape_markup(s)
+    face <- if (bold && italic) {
+        "bolditalic"
+    } else if (bold) {
+        "bold"
+    } else if (italic) {
+        "italic"
+    }
+    if (is.null(face)) s else call(face, s)
+}
+
+
+#' A facet labeller that reads markup
+#'
+#' Strips are bold in bioToolkit themes, and the bold face does not apply to
+#' plotmath expressions, so labels with markup are made bold here.
+#'
+#' @param blank Values drawn as empty strips (e.g. the facet that only holds
+#'              the group markers), or NULL
+#'
+#' @param bold Whether the strip text is bold, default is TRUE
+#'
+#' @return A labeller function for \code{facet_grid()} / \code{facet_wrap()}
+#'
+#' @keywords internal
+markup_labeller <- function(blank = NULL,
+                            bold = TRUE) {
+    function(labels) {
+        lapply(labels, function(v) {
+            v <- as.character(v)
+            v[v %in% blank] <- ""
+            out <- rich_labels(v, bold = bold)
+            # Strips take a list with one expression per label
+            if (is.expression(out)) lapply(out, as.expression) else out
+        })
+    }
 }

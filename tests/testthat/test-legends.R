@@ -52,6 +52,45 @@ test_that("hidden legends are extracted and plots without legends error", {
     expect_error(extract_legend(no_legend | no_legend), "not a patchwork")
 })
 
+test_that("ncol lays out legends of groups in columns and keeps their settings", {
+    p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(carb), size = hp)) +
+        ggplot2::geom_point() +
+        ggplot2::guides(colour = ggplot2::guide_legend(override.aes = list(size = 4)))
+    two <- legend_ncol(p, 2)
+    expect_equal(plot_guide(two, "colour")$params$ncol, 2)
+    expect_equal(plot_guide(two, "colour")$params$override.aes$size, 4)
+    # The plot's own guide is not changed, and a second change reads the first
+    expect_null(plot_guide(p, "colour")$params$ncol)
+    expect_equal(plot_guide(legend_ncol(two, 3), "colour")$params$ncol, 3)
+    # Keys in two columns: wider and less tall than in one
+    one_col <- grob_inches(extract_legend(p, ncol = 1))
+    two_col <- grob_inches(extract_legend(p, ncol = 2))
+    expect_gt(two_col[1], one_col[1])
+    expect_lt(two_col[2], one_col[2])
+    # Colour bars have no columns
+    bar <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = hp)) + ggplot2::geom_point()
+    expect_message(extract_legend(bar, ncol = 2), "no legend of groups")
+    expect_error(extract_legend(p, ncol = 0), "positive whole number")
+    expect_error(extract_legend(p, ncol = c(1, 2)), "positive whole number")
+})
+
+test_that("save_legend writes the legend as drawn, or once per number of columns", {
+    p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(carb))) +
+        ggplot2::geom_point()
+    dir <- file.path(tempdir(), "legends_test")
+    unlink(dir, recursive = TRUE)
+    files <- save_legend(p, dir, "carb_legend")
+    expect_identical(files, file.path(dir, c("carb_legend.pdf", "carb_legend.png")))
+    expect_true(all(file.exists(files)))
+    cols <- save_legend(p, dir, "carb_legend", ncol = c(1, 2), formats = "pdf")
+    expect_identical(cols, file.path(dir, c("carb_legend_ncol1.pdf", "carb_legend_ncol2.pdf")))
+    # A legend taken out first keeps its settings and can be laid out again
+    horizontal <- extract_legend(p, direction = "horizontal")
+    expect_true(file.exists(save_legend(horizontal, dir, "h", ncol = 3, formats = "pdf")))
+    expect_error(save_legend(p, c("a", "b"), "x"), "folder")
+    expect_error(save_legend(p, dir, ""), "file name")
+})
+
 test_that("save_plot saves a legend sized to fit, with a margin", {
     p <- legend_test_plot()
     leg <- extract_legend(p, direction = "horizontal")

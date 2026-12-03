@@ -22,7 +22,8 @@ Gene symbols are set in italics by convention. This turns
              and plain otherwise, and can be passed directly as the `labels`
              of a discrete scale. Labels are used as they are: the case of
              gene symbols (e.g. "CD3E" in human, "Cd3e" in mouse and rat) is
-             not changed.
+             not changed. Labels with markup (see \code{\link{rich_labels}})
+             follow their markup.
 }
 \examples{
 library(ggplot2)
@@ -31,4 +32,7 @@ ggplot(df, aes(value, gene)) +
     geom_point() +
     scale_y_discrete(labels = function(x) italic_labels(x, x != "nCount_RNA"))
 
+}
+\seealso{
+\code{\link{rich_labels}}
 }

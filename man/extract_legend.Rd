@@ -5,12 +5,13 @@
 \alias{print.bt_legend}
 \title{Extract the legend of a plot}
 \usage{
-extract_legend(plot, direction = NULL, title.position = NULL, ...)
+extract_legend(plot, direction = NULL, title.position = NULL, ncol = NULL, ...)
 
 \method{print}{bt_legend}(x, ...)
 }
 \arguments{
-\item{plot}{A ggplot}
+\item{plot}{A ggplot, or a ComplexHeatmap \code{Heatmap} /
+\code{HeatmapList} (e.g. from \code{\link{plot_profile_heatmap}})}
 
 \item{direction}{Direction of the legend: NULL (default) keeps the plot's;
 "horizontal" lays the keys out in a row, "vertical" in a
@@ -19,21 +20,28 @@ side by side or stacked accordingly}
 
 \item{title.position}{Position of the legend title: NULL (default) keeps
 the plot's; or one of "top", "bottom", "left" and
-"right"}
+"right". ggplots only}
 
-\item{...}{Other theme settings applied to the legend before it is taken
-out, e.g. `legend.text = element_text(size = 8)`,
+\item{ncol}{Number of columns of the keys of each legend of groups (e.g.
+cell types or conditions): NULL (default) keeps the plot's.
+Colour bars have no columns and are kept as they are}
+
+\item{...}{ggplots only: other theme settings applied to the legend before
+it is taken out, e.g. `legend.text = element_text(size = 8)`,
 `legend.key.spacing.x = unit(4, "pt")` or `legend.box = "vertical"`}
 
 \item{x}{A legend from `extract_legend()`}
 }
 \value{
-The legend as a grob (class `bt_legend`), drawn when printed
+For a ggplot, the legend as a grob (class `bt_legend`), drawn when
+        printed. For a ComplexHeatmap figure, a ComplexHeatmap
+        \code{Legends} object (draw it with \code{ComplexHeatmap::draw()})
 }
 \description{
-Takes the legend out of a ggplot, to save it as its own file
-             with \code{\link{save_plot}} or place it in a layout. By default
-             the legend is exactly as drawn in the plot; the arguments
+Takes the legend out of a ggplot or a ComplexHeatmap figure,
+             to save it as its own file (\code{\link{save_legend}},
+             \code{\link{save_plot}}) or place it in a layout. By default
+             the legend is exactly as drawn with the plot; the arguments
              change it when needed.
 }
 \details{
@@ -50,6 +58,13 @@ labels of colour bars, which overhang the legend box, are not cut.
 In a patchwork the legend has no fixed size: give `width` and `height` to
 \code{\link{save_plot}}, or save the plot (without its legend,
 `plot + theme(legend.position = "none")`) and the legend separately.
+
+For a ComplexHeatmap figure, the legends are those \code{draw()} shows
+beside it: the colour legend of each heatmap with `show_heatmap_legend =
+TRUE` (e.g. the signal scale of a profile heatmap), then the legends of
+its annotations, each once, with the titles, fonts and breaks set in the
+heatmap. They are stacked (`direction = "vertical"`, the default) or
+placed side by side.
 }
 \examples{
 set.seed(1)
@@ -63,6 +78,7 @@ p <- plot_volcano(de, method = "edgeR", label = "none")
 leg <- extract_legend(p)
 leg
 extract_legend(p, direction = "horizontal")
+extract_legend(p, ncol = 3)
 \dontrun{
 save_plot(p + ggplot2::theme(legend.position = "none"), "volcano.pdf")
 save_plot(leg, "volcano_legend.pdf")
@@ -70,5 +86,5 @@ save_plot(leg, "volcano_legend.pdf")
 
 }
 \seealso{
-\code{\link{save_plot}}
+\code{\link{save_legend}}, \code{\link{save_plot}}
 }
