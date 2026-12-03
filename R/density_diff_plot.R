@@ -366,7 +366,12 @@ DensityDiffPlot_bioToolkit <- function(
         ) +
         theme(legend.title = element_text(size = sizes$base, hjust = if (vertical) 0 else 0.5,
                                           margin = margin(b = 0.1, unit = "cm"))) +
-        facet_wrap(~ panel, ncol = layout$ncol, nrow = layout$nrow)
+        facet_wrap(
+            ~ panel,
+            ncol = layout$ncol,
+            nrow = layout$nrow,
+            labeller = markup_labeller()
+        )
 
     if (label) {
         group <- if (is.null(label.by)) Seurat::Idents(object)[cells_all$cell] else

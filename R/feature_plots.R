@@ -665,7 +665,15 @@ feature_ggplot <- function(members,
             )
         )
 
-    if (strip) p <- p + facet_wrap(~ panel, ncol = facet_ncol, nrow = facet_nrow, dir = facet_dir)
+    if (strip) {
+        p <- p + facet_wrap(
+            ~ panel,
+            ncol = facet_ncol,
+            nrow = facet_nrow,
+            dir = facet_dir,
+            labeller = markup_labeller(face = strip.face)
+        )
+    }
 
     if (label) {
         p <- p + group_label_layer(

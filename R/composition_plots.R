@@ -475,22 +475,40 @@ plot_composition_scatter <- function(
     p <- p +
         geom_point(aes(fill = .data$group), shape = 21, colour = "black", size = pt.size,
                    stroke = pt_to_stroke(0.75)) +
-        scale_fill_manual(values = group_cols, drop = TRUE, name = group.by) +
+        scale_fill_manual(
+            values = group_cols,
+            labels = rich_labels,
+            drop = TRUE,
+            name = bold_title(group.by)
+        ) +
         axis_scale(scale_x_continuous, scale_x_log10) +
         axis_scale(scale_y_continuous, scale_y_log10) +
-        labs(x = paste(what, "in", x), y = paste(what, "in", y))
+        labs(
+            x = rich_title(paste(what, "in", x)),
+            y = rich_title(paste(what, "in", y))
+        )
     if (label_on) {
         label_groups <- if (isTRUE(label)) levels(wide$group) else label
+        labelled <- wide[wide$group %in% label_groups, , drop = FALSE]
+        # Group names with markup are drawn as plotmath (bold throughout)
+        group_labs <- parsed_labels(labelled$group, bold = TRUE)
+        labelled$label <- group_labs$label
         p <- p + ggrepel::geom_text_repel(
-            aes(label = .data$group), size = label.size, fontface = "bold", colour = "black",
-            data = wide[wide$group %in% label_groups, , drop = FALSE],
+            aes(label = .data$label), size = label.size, fontface = "bold", colour = "black",
+            data = labelled,
+            parse = group_labs$parse,
             box.padding = 0.5, point.padding = 0.4, min.segment.length = 0, segment.colour = "grey50",
             segment.size = lw, max.overlaps = Inf, seed = 42, max.time = 2
         )
     }
     n_panels <- 1L
     if (!is.null(facet.by)) {
-        p <- p + facet_wrap(vars(.data$facet), nrow = 1, axes = "all")
+        p <- p + facet_wrap(
+            vars(.data$facet),
+            nrow = 1,
+            axes = "all",
+            labeller = markup_labeller()
+        )
         n_panels <- length(unique(wide$facet))
     }
     p <- p +
@@ -844,7 +862,7 @@ plot_composition_bars <- function(
         slots <- length(rows)
         if (has_facet && !flip) {
             name <- as.character(bars$facet[rows[1]])
-            name_in <- label_in(nchar(name), em = 0.65) + 4 / 72
+            name_in <- label_in(nchar(strip_markup(name)), em = 0.65) + 4 / 72
             slots <- max(slots, name_in / slot)
         }
         slots
@@ -927,7 +945,8 @@ plot_composition_bars <- function(
     category_scale <- function(fun) {
         fun(
             breaks = bars$pos,
-            labels = as.character(bars$bar),
+            # Bar names read markup (e.g. a genotype with its gene in italics)
+            labels = rich_labels(as.character(bars$bar)),
             expand = expansion(0)
         )
     }
@@ -1064,12 +1083,22 @@ plot_composition_bars <- function(
             ends$y <- ends$first
             ends$yend <- ends$last
             p <- p +
-                facet_grid(rows = vars(.data$facet), scales = "free_y", space = "free_y")
+                facet_grid(
+                    rows = vars(.data$facet),
+                    scales = "free_y",
+                    space = "free_y",
+                    labeller = markup_labeller()
+                )
         } else {
             ends$x <- ends$first
             ends$xend <- ends$last
             p <- p +
-                facet_grid(cols = vars(.data$facet), scales = "free_x", space = "free_x")
+                facet_grid(
+                    cols = vars(.data$facet),
+                    scales = "free_x",
+                    space = "free_x",
+                    labeller = markup_labeller()
+                )
         }
         p <- p +
             group_bar_layer(ends, side = side, width = 3.5)
@@ -1080,17 +1109,22 @@ plot_composition_bars <- function(
         p <- p +
             value_scale(scale_x_continuous) +
             category_scale(scale_y_continuous) +
-            labs(x = value_title, y = split.by)
+            labs(x = value_title, y = rich_title(split.by))
     } else {
         p <- p +
             category_scale(scale_x_continuous) +
             value_scale(scale_y_continuous) +
-            labs(x = split.by, y = value_title)
+            labs(x = rich_title(split.by), y = value_title)
     }
     # Legend: square keys outlined like the bars, the groups in stacking order
     fill_title <- if (is.null(legend.title)) group.by else legend.title
     p <- p +
-        scale_fill_manual(values = group_cols, breaks = drawn, name = fill_title) +
+        scale_fill_manual(
+            values = group_cols,
+            breaks = drawn,
+            labels = rich_labels,
+            name = bold_title(fill_title)
+        ) +
         guides(fill = guide_legend(ncol = legend.ncol))
     panel_sizes <- if (flip) {
         panel_size_theme(
@@ -1108,7 +1142,7 @@ plot_composition_bars <- function(
         )
     }
     # Bar names: level, or at 45 degrees when one does not fit its slot
-    names_fit <- label_in(max(nchar(as.character(bars$bar)))) <= slot
+    names_fit <- label_in(max(nchar(strip_markup(as.character(bars$bar))))) <= slot
     category_axis <- if (flip) {
         theme(axis.ticks.y = element_blank())
     } else if (names_fit) {

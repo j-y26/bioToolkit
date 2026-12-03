@@ -672,7 +672,7 @@ plot_multi_volcano <- function(
     cmp_cols <- group_colours(comparison.cols, factor(cmp, levels = cmp), arg = "comparison.cols")$cols
     # Names above the columns are turned 45 degrees when one is wider than
     # its column (about 0.55 em per character)
-    upright <- flip || all(nchar(cmp_text) * 0.55 * sz$small / 72 <= 0.92 * cell.width)
+    upright <- flip || all(nchar(strip_markup(cmp_text)) * 0.55 * sz$small / 72 <= 0.92 * cell.width)
 
     # Labels: top genes per comparison and direction, plus selected genes
     df$labelled <- FALSE
@@ -875,7 +875,7 @@ plot_multi_volcano <- function(
         } else {
             name_room <- GROUP_BAR_GAP + group.bar.width + GROUP_BAR_TEXT_GAP + 1
             grid::unit(name_room, "pt") +
-                label_extent(unname(cmp_text), sz$small, angle = if (upright) 0 else 45,
+                label_extent(rich_labels(unname(cmp_text)), sz$small, angle = if (upright) 0 else 45,
                              across = if (flip) "width" else "height") +
                 gap
         }
@@ -894,8 +894,13 @@ plot_multi_volcano <- function(
     }
     name_margin <- group_bar_margin(if (flip) "left" else "top", group.bar.width)
     cmp_axis <- function(fun, position) {
-        fun(breaks = unname(pos[cmp]), labels = unname(cmp_text[cmp]), position = position,
-            expand = expansion(0))
+        # Comparison names read markup (e.g. "*Gene1* KO vs WT")
+        fun(
+            breaks = unname(pos[cmp]),
+            labels = rich_labels(unname(cmp_text[cmp])),
+            position = position,
+            expand = expansion(0)
+        )
     }
     p <- p + geom_blank(data = blank, aes(x = if (flip) .data$logfc else .data$pos,
                                           y = if (flip) .data$pos else .data$logfc), inherit.aes = FALSE)
@@ -913,7 +918,7 @@ plot_multi_volcano <- function(
     }
     # A long last name, turned 45 degrees, reaches right of the panel
     right_margin <- if (!upright) {
-        max(0.2, nchar(cmp_text[cmp[length(cmp)]]) * 0.55 * sz$small / 72 * 0.71 - cell.width / 2)
+        max(0.2, nchar(strip_markup(cmp_text[cmp[length(cmp)]])) * 0.55 * sz$small / 72 * 0.71 - cell.width / 2)
     } else {
         0.2
     }
@@ -961,11 +966,21 @@ plot_multi_volcano <- function(
     }
     if (!is.null(grp_of)) {
         p <- p + if (!flip) {
-            facet_grid(cols = vars(.data$group), scales = "free_x", space = "free_x",
-                       switch = if (groups_side_abs == "bottom") "x")
+            facet_grid(
+                cols = vars(.data$group),
+                scales = "free_x",
+                space = "free_x",
+                switch = if (groups_side_abs == "bottom") "x",
+                labeller = markup_labeller()
+            )
         } else {
-            facet_grid(rows = vars(.data$group), scales = "free_y", space = "free_y",
-                       switch = if (groups_side_abs == "left") "y")
+            facet_grid(
+                rows = vars(.data$group),
+                scales = "free_y",
+                space = "free_y",
+                switch = if (groups_side_abs == "left") "y",
+                labeller = markup_labeller()
+            )
         }
     }
     df$x <- df$pos

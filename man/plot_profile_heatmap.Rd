@@ -75,7 +75,7 @@ lines), as `group.cols`}
 \item{titles}{Panel titles, default is the names of `mats`. Titles, the
 names of `row.split` groups and `legend.title` read the
 markup of \code{\link{rich_labels}}, e.g. italic gene names:
-`c("WT", "*Atrx* cKO")`}
+`c("WT", "*Gene1* cKO")`}
 
 \item{legend.title}{Title of the colour legend, default is "Signal"}
 

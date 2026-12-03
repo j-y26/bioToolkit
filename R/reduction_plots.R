@@ -334,7 +334,13 @@ DimPlot_bioToolkit <- function(
         )) +
         # drop = FALSE keeps every group in the legend even when a panel, or the
         # whole plot, does not contain all of them
-        scale_colour_manual(values = cols, breaks = legend_breaks, na.value = na.value, drop = FALSE) +
+        scale_colour_manual(
+            values = cols,
+            breaks = legend_breaks,
+            labels = rich_labels,
+            na.value = na.value,
+            drop = FALSE
+        ) +
         guides(colour = guide_legend(
             ncol = legend.ncol,
             override.aes = list(size = legend.pt.size, alpha = 1)
@@ -355,7 +361,13 @@ DimPlot_bioToolkit <- function(
         )
 
     if (rd$split_plot) {
-        p <- p + facet_wrap(~ panel, ncol = layout$ncol, nrow = layout$nrow, dir = layout$dir)
+        p <- p + facet_wrap(
+            ~ panel,
+            ncol = layout$ncol,
+            nrow = layout$nrow,
+            dir = layout$dir,
+            labeller = markup_labeller(face = strip.text.face)
+        )
     }
 
     # Outlines are drawn over the cells, as vectors, and their distance from

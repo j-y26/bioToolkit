@@ -388,15 +388,18 @@ before passing features.
 
 Labels can set part of their text in italics, e.g. a gene in a genotype or
 a condition, with a small markup: `*italic*`, `**bold**`, `^superscript^`
-and `~subscript~`. The labels of bioToolkit plots read it (sample, group
-and block names, legend keys and titles); for your own ggplots,
-`rich_labels()` does the same for a scale. Labels without a complete pair
-of markers are drawn as they are, so underscores in sample names and a lone
-`*` are never markup; `\\*` draws an asterisk.
+and `~subscript~`. Every bioToolkit plot reads it in the names it draws
+from your data (groups, samples, conditions and comparisons on the axes, in
+legends, panel strips and labels on the plot) and in titles given as
+arguments; for your own ggplots, `rich_labels()` does the same for a scale.
+Labels without a complete pair of markers are drawn as they are, so
+underscores in sample names and a lone `*` are never markup; `\\*` draws an
+asterisk. Groups given as text are ordered by their text, markers included:
+give a factor to set the order, as below.
 
 ```{r markup}
 geno <- data.frame(
-    genotype = c("WT", "*Kdm8*^fl/fl^", "*Kdm8*^fl/fl^; *Myh6*-Cre"),
+    genotype = c("WT", "*Gene1*^fl/fl^", "*Gene1*^fl/fl^; *Gene2*-Cre"),
     value = c(1, 1.4, 2.6)
 )
 # Listed top to bottom (ggplot2 draws the first level at the bottom)

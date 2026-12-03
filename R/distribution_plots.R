@@ -648,8 +648,11 @@ violin_figure <- function(dd,
             margins <- label_overflow_margin(levels(droplevels(d$group))[1], cell.width, sz, margins)
         }
         p <- p + theme(plot.margin = margin(margins[1], margins[2], margins[3], margins[4], unit = "pt"))
+        # Titles given as text read markup: bold as plot titles, plain when
+        # stacked (axis titles) and on the value axis
         title <- titles[[f]]
-        value_title <- value_titles[[f]]
+        if (is.character(title)) title <- if (stack) rich_title(title) else bold_title(title)
+        value_title <- rich_title(value_titles[[f]])
         if (!stack) {
             p <- p + labs(title = title, x = if (flip) value_title else NULL, y = if (flip) NULL else value_title)
         } else if (!flip) {
@@ -782,8 +785,12 @@ RidgePlot_bioToolkit <- function(
         high <- max(rows$top + 0.15, 0.5)
         p <- p +
             value_scale("x", log[[f]], percent[[f]], n.breaks = 5, far = if (annotate) 0.15 else 0.05) +
-            scale_y_continuous(breaks = seq_len(n), labels = rows$labels, limits = c(1 - low, n + high),
-                               expand = expansion(0)) +
+            scale_y_continuous(
+                breaks = seq_len(n),
+                labels = rich_labels(rows$labels),
+                limits = c(1 - low, n + high),
+                expand = expansion(0)
+            ) +
             value_coord(TRUE, c(NA_real_, x_top)) +
             theme_bioToolkit("axis", bg = bg) +
             panel_size_theme(panel.width, (n - 1 + low + high) * cell.height) +
@@ -1075,6 +1082,8 @@ sample_per_unit <- function(cells,
 feature_title <- function(f,
                           italic,
                           bold) {
+    # A name with markup follows it (e.g. a score named after a gene)
+    if (has_markup(f)) return(rich_labels(f, bold = bold)[[1]])
     if (!italic) return(f)
     if (bold) bquote(bolditalic(.(f))) else bquote(italic(.(f)))
 }
@@ -1235,7 +1244,8 @@ violin_panel <- function(d,
     p <- p + scale_fill_manual(
         name = NULL,
         values = group_cols,
-        limits = group_lv
+        limits = group_lv,
+        labels = rich_labels
     )
     if (!is.null(d$split)) {
         # Block names on top / right by default; at the bottom / left on the
@@ -1245,21 +1255,24 @@ violin_panel <- function(d,
                 rows = vars(.data$split),
                 scales = "free_y",
                 space = "free_y",
-                switch = if (split_side == "left") "y"
+                switch = if (split_side == "left") "y",
+                labeller = markup_labeller()
             )
         } else {
             facet_grid(
                 cols = vars(.data$split),
                 scales = "free_x",
                 space = "free_x",
-                switch = if (split_side == "bottom") "x"
+                switch = if (split_side == "bottom") "x",
+                labeller = markup_labeller()
             )
         }
     }
+    # Group names read markup (e.g. a genotype with its gene in italics)
     p <- p + if (flip) {
-        scale_y_discrete(expand = grid_expansion())
+        scale_y_discrete(expand = grid_expansion(), labels = rich_labels)
     } else {
-        scale_x_discrete(expand = grid_expansion())
+        scale_x_discrete(expand = grid_expansion(), labels = rich_labels)
     }
     p
 }
@@ -1306,7 +1319,12 @@ ridge_panel <- function(d,
     p <- ggplot(dv, aes(x = .data$value, y = .data$pos, group = .data$group, fill = .data$group)) +
         ggridges::geom_density_ridges(scale = overlap, rel_min_height = 0.004, bandwidth = bw,
                                       colour = "white", linewidth = pt_to_linewidth(0.6), alpha = 0.92) +
-        scale_fill_manual(values = group_cols, drop = TRUE, guide = guide_legend(reverse = TRUE))
+        scale_fill_manual(
+            values = group_cols,
+            labels = rich_labels,
+            drop = TRUE,
+            guide = guide_legend(reverse = TRUE)
+        )
     # Height of the top ridge, in rows: ggridges scales the tallest ridge of
     # the panel to `overlap` rows, so the top one reaches overlap times its
     # peak density relative to the tallest
@@ -1588,7 +1606,8 @@ split_bar_layer <- function(d,
     offset <- if (side %in% c("top", "right") || !labels) {
         gap
     } else {
-        names <- unique(as.character(d$group))
+        # Measured as drawn (labels with markup are expressions)
+        names <- rich_labels(unique(as.character(d$group)))
         grid::unit(sz$small / 3 + 2, "pt") +
             label_extent(names, sz$small, angle = if (flip) 0 else 45,
                          across = if (flip) "width" else "height") +
@@ -1641,7 +1660,7 @@ block_label_theme <- function(d,
     if (flip || is.null(d$split)) return(theme())
     blocks <- split(as.character(d$group), droplevels(as.factor(d$split)))
     widths <- vapply(blocks, function(x) length(unique(x)), integer(1)) * cell.width
-    label_w <- nchar(names(blocks)) * 0.6 * sz$small / 72
+    label_w <- nchar(strip_markup(names(blocks))) * 0.6 * sz$small / 72
     if (!any(label_w > widths + 0.08)) return(theme())
     upright <- element_text(
         size = sz$small,
@@ -1677,7 +1696,7 @@ label_overflow_margin <- function(first,
                                   cell.width,
                                   sz,
                                   margins) {
-    reach <- nchar(first) * 0.55 * sz$small / 72 * cos(pi / 4)
+    reach <- nchar(strip_markup(first)) * 0.55 * sz$small / 72 * cos(pi / 4)
     extra <- reach - cell.width / 2 - 0.3
     if (extra > 0) margins[4] <- margins[4] + extra * 72
     margins

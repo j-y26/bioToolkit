@@ -1,15 +1,14 @@
-# bioToolkit (development version)
+# bioToolkit 1.5.1
 
 ## Labels
 
 * Labels read a small markup, so that part of a label can be set in italics
   (a gene in a genotype or condition), in bold, or raised / lowered:
   `*italic*`, `**bold**`, `^superscript^`, `~subscript~`, e.g.
-  `"*Kdm8*^fl/fl^; *Myh6*-Cre"`. Read in the column, feature, group and block
-  names and legend keys and titles of `plot_heatmap()`,
-  `DotPlot_bioToolkit()` and `DoHeatmap_bioToolkit()`, and in the panel
-  titles, region groups and legend title of `plot_profile_heatmap()`. Labels
-  without a complete pair of markers are drawn as before.
+  `"*Gene1*^fl/fl^; *Gene2*-Cre"`. Every plot reads it in the names it draws
+  from your data: groups, samples, conditions and comparisons on the axes,
+  in legends, panel strips and labels on the plot, and in titles given as
+  arguments. Labels without a complete pair of markers are drawn as before.
 * New `rich_labels()`: the same markup for the scales of any ggplot.
   `italic_labels()` also reads it.
 

@@ -182,7 +182,7 @@ plot_pca <- function(
         df$.fill <- df[[color.by]]
         fill_scale <- scale_fill_gradientn(
             colours = resolve_continuous_palette(cols, FALSE, default = "seq-blue"),
-            name = color.by,
+            name = bold_title(color.by),
             guide = guide_colourbar(theme = theme(legend.key.height = unit(0.9, "in"),
                                                   legend.key.width = unit(0.12, "in"),
                                                   legend.frame = element_rect(colour = "black", linewidth = 0.3),
@@ -192,7 +192,12 @@ plot_pca <- function(
     } else {
         df$.fill <- as_group_factor(df[[color.by]])
         gc <- group_colours(cols, df$.fill)
-        fill_scale <- scale_fill_manual(values = gc$cols, name = color.by, drop = TRUE)
+        fill_scale <- scale_fill_manual(
+            values = gc$cols,
+            labels = rich_labels,
+            name = bold_title(color.by),
+            drop = TRUE
+        )
     }
     # Shapes: filled ones (21-25), so that the fill colour and outline stay
     shape_scale <- NULL
@@ -203,7 +208,12 @@ plot_pca <- function(
             stop("`shape.by` has ", n_shape, " levels; at most 5 shapes can be told apart. ",
                  "Use it as `color.by` instead", call. = FALSE)
         }
-        shape_scale <- scale_shape_manual(values = c(21, 24, 22, 23, 25), name = shape.by, drop = TRUE)
+        shape_scale <- scale_shape_manual(
+            values = c(21, 24, 22, 23, 25),
+            labels = rich_labels,
+            name = bold_title(shape.by),
+            drop = TRUE
+        )
     }
 
     p <- ggplot(df, aes(x = .data$.x, y = .data$.y))
@@ -249,8 +259,12 @@ plot_pca <- function(
         } else {
             stop("`label.by` must be TRUE (sample names) or a column of `metadata`", call. = FALSE)
         }
+        # Sample names with markup are drawn as plotmath
+        sample_labs <- parsed_labels(df$.label)
+        df$.label <- sample_labs$label
         p <- p + ggrepel::geom_text_repel(
             data = df, aes(label = .data$.label), size = label.size, colour = "black",
+            parse = sample_labs$parse,
             box.padding = 0.35, point.padding = 0.25, min.segment.length = 0.2,
             segment.colour = "grey50", segment.size = lw, max.overlaps = Inf, seed = seed, max.time = 2
         )
@@ -529,7 +543,7 @@ variance_bars_plot <- function(fr,
     )
     p <- ggplot(long, aes(x = .data$value, y = .data$feature, fill = .data$component)) +
         geom_col(width = 0.8, colour = NA) +
-        scale_fill_manual(values = comp_cols, name = NULL, breaks = lv) +
+        scale_fill_manual(values = comp_cols, name = NULL, breaks = lv, labels = rich_labels) +
         scale_x_continuous(labels = scales::label_percent(drop0trailing = TRUE), expand = expansion(0),
                            limits = c(0, max(1, rowSums(sub, na.rm = TRUE)))) +
         scale_y_discrete(expand = grid_expansion(), labels = function(v) italic_labels(v, italic.genes)) +
@@ -603,7 +617,8 @@ variance_pcs_plot <- function(x,
                                                   legend.ticks.length = unit(0.03, "in")))
         ) +
         scale_x_discrete(expand = expansion(0)) +
-        scale_y_discrete(expand = expansion(0)) +
+        # Covariate names read markup
+        scale_y_discrete(expand = expansion(0), labels = rich_labels) +
         theme_bioToolkit("grid", bg = bg) +
         theme(axis.line = element_blank(), axis.ticks = element_blank(), panel.grid.major = element_blank(),
               axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 1),

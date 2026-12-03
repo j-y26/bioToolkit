@@ -412,10 +412,19 @@ plot_fc_quadrant <- function(
         layer_fun(geom_point(aes(colour = .data$category, size = .data$.size), alpha = alpha, shape = 16,
                              stroke = 0)) +
         scale_size_identity() +
-        scale_colour_manual(values = stats::setNames(cols[lv], class_labels[lv]), name = NULL, drop = TRUE) +
+        scale_colour_manual(
+            values = stats::setNames(cols[lv], class_labels[lv]),
+            labels = rich_labels,
+            name = NULL,
+            drop = TRUE
+        ) +
         scale_x_continuous(limits = xlim, expand = expansion(mult = 0.06)) +
         scale_y_continuous(limits = ylim, expand = expansion(mult = 0.06)) +
-        labs(x = bquote(log[2] ~ "fold change," ~ .(name.x)), y = bquote(log[2] ~ "fold change," ~ .(name.y))) +
+        # Comparison names read markup (e.g. "*Gene1* KO")
+        labs(
+            x = bquote(log[2] ~ "fold change," ~ .(rich_title(name.x))),
+            y = bquote(log[2] ~ "fold change," ~ .(rich_title(name.y)))
+        ) +
         theme_bioToolkit("axis", bg = bg) +
         panel_size_theme(panel.width, panel.height) +
         theme(legend.position = legend.position,

@@ -15,7 +15,9 @@ markup_call(s, bold = FALSE, italic = FALSE)
 A plotmath call or string, or NULL for an empty string
 }
 \description{
-The first pair of markers is drawn in its style; the text before it, and
-the rest (read in turn), in the current face.
+The pieces of the label are joined side by side in one flat product
+(`a * b * c`, never `a * (b * c)`): deparsed for \code{geom_text(parse =
+TRUE)}, nested products would come back as parentheses, which plotmath
+draws.
 }
 \keyword{internal}

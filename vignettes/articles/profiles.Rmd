@@ -225,4 +225,4 @@ save_legend(ht, "figures/legends", "tss_heatmap_cpm")
 
 Panel titles, names of groups of regions and the legend title read the
 markup of `rich_labels()`, e.g. a genotype with its gene in italics:
-`titles = c("WT", "*Atrx* cKO")`.
+`titles = c("WT", "*Gene1* cKO")`.

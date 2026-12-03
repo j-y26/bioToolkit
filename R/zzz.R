@@ -816,9 +816,13 @@ group_label_layer <- function(df,
     check_installed("ggrepel", reason = "to label groups")
     by <- if (by_panel) cbind(x, y) ~ group + panel else cbind(x, y) ~ group
     centers <- stats::aggregate(by, data = df, FUN = stats::median)
+    # Group names with markup are drawn as plotmath (bold throughout)
+    labs <- parsed_labels(centers$group, bold = TRUE)
+    centers$label <- labs$label
     ggrepel::geom_text_repel(
         data = centers,
-        aes(label = group),
+        aes(label = .data$label),
+        parse = labs$parse,
         size = label.size,
         fontface = "bold",
         colour = label.color,

@@ -89,7 +89,7 @@
 #' @param titles Panel titles, default is the names of `mats`. Titles, the
 #'               names of `row.split` groups and `legend.title` read the
 #'               markup of \code{\link{rich_labels}}, e.g. italic gene names:
-#'               `c("WT", "*Atrx* cKO")`
+#'               `c("WT", "*Gene1* cKO")`
 #'
 #' @param legend.title Title of the colour legend, default is "Signal"
 #'
@@ -399,7 +399,8 @@ plot_profile <- function(mats,
         ) +
         scale_colour_manual(
             values = line_cols,
-            name = legend.title,
+            labels = rich_labels,
+            name = bold_title(legend.title),
             aesthetics = c("colour", "fill")
         ) +
         scale_x_continuous(
@@ -412,9 +413,9 @@ plot_profile <- function(mats,
         # From 0, as the profiles of the heatmaps, so that heights compare
         expand_limits(y = 0) +
         labs(
-            title = title,
+            title = bold_title(title),
             x = NULL,
-            y = y.title
+            y = rich_title(y.title)
         ) +
         theme_bioToolkit("axis", bg = bg) +
         theme(legend.position = legend.position)
@@ -430,7 +431,8 @@ plot_profile <- function(mats,
         p <- p +
             facet_wrap(
                 vars(.data$region_group),
-                ncol = layout$ncol
+                ncol = layout$ncol,
+                labeller = markup_labeller()
             ) +
             panel_size_theme(
                 panel.width,

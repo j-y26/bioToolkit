@@ -262,6 +262,7 @@ plot_rank <- function(
         df <- df[order(df$labelled), , drop = FALSE]
         fill_scale <- scale_fill_manual(
             values = group_colours(cols, df$color)$cols,
+            labels = rich_labels,
             name = bold_title(if (is.null(legend.title)) color.by else legend.title),
             guide = guide_legend(override.aes = list(size = 2.5))
         )
@@ -339,9 +340,9 @@ plot_rank <- function(
         ) +
         scale_y_continuous(expand = expansion(0)) +
         labs(
-            title = title,
-            x = x.title,
-            y = if (is.null(y.title)) value else y.title
+            title = bold_title(title),
+            x = rich_title(x.title),
+            y = rich_title(if (is.null(y.title)) value else y.title)
         ) +
         theme_bioToolkit("axis", bg = bg) +
         theme(legend.position = legend.position)
@@ -368,7 +369,8 @@ plot_rank <- function(
             facet_wrap(
                 vars(.data$split),
                 ncol = layout$ncol,
-                scales = "free"
+                scales = "free",
+                labeller = markup_labeller()
             ) +
             panel_size_theme(
                 panel.width,

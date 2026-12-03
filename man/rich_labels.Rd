@@ -35,13 +35,13 @@ Reads a small markup in labels and turns them into plotmath
 \details{
 The markup:
 \itemize{
-  \item `*text*` in italics, e.g. `"*Atrx* cKO"`;
+  \item `*text*` in italics, e.g. `"*Gene1* cKO"`;
   \item `**text**` in bold;
   \item `^text^` raised (superscript), `~text~` lowered (subscript), e.g.
-        `"*Kdm8*^fl/fl^; *Myh6*-Cre"`, `"CD45~high~"`.
+        `"*Gene1*^fl/fl^; *Gene2*-Cre"`, `"CD45~high~"`.
 }
 Only labels with a complete pair are read; any other label is drawn as it
-is, so a lone "*" or the underscores of sample names (`"PAB_1wk"`) are
+is, so a lone "*" or the underscores of sample names (`"KO_1"`) are
 never markup. A backslash keeps a marker as it is: in R, `"a\\\\*b*"`
 draws "a*b*". Italics and bold cannot be nested in each other; the contents of
 a superscript or subscript can be italic or bold.
@@ -50,17 +50,20 @@ When any label of `x` has a superscript (or subscript), every label gets an
 invisible one of the same height, so that the labels of an axis keep a
 common baseline. Labels with markup and line breaks are drawn as centred
 lines (plotmath has no line breaks).
+
+Groups given as text are ordered by their text, markers included (so
+`"*Gene1* cKO"` comes before `"WT"`); give a factor to set the order.
 }
 \examples{
 library(ggplot2)
 df <- data.frame(
-    genotype = c("WT", "*Kdm8*^fl/fl^; *Myh6*-Cre"),
+    genotype = c("WT", "*Gene1*^fl/fl^; *Gene2*-Cre"),
     value = c(1, 2)
 )
 ggplot(df, aes(genotype, value)) +
     geom_col() +
     scale_x_discrete(labels = rich_labels)
-rich_labels(c("WT", "*Atrx* cKO"))
+rich_labels(c("WT", "*Gene1* cKO"))
 
 }
 \seealso{

@@ -282,13 +282,13 @@ italic_labels <- function(x,
 #' @details
 #' The markup:
 #' \itemize{
-#'   \item `*text*` in italics, e.g. `"*Atrx* cKO"`;
+#'   \item `*text*` in italics, e.g. `"*Gene1* cKO"`;
 #'   \item `**text**` in bold;
 #'   \item `^text^` raised (superscript), `~text~` lowered (subscript), e.g.
-#'         `"*Kdm8*^fl/fl^; *Myh6*-Cre"`, `"CD45~high~"`.
+#'         `"*Gene1*^fl/fl^; *Gene2*-Cre"`, `"CD45~high~"`.
 #' }
 #' Only labels with a complete pair are read; any other label is drawn as it
-#' is, so a lone "*" or the underscores of sample names (`"PAB_1wk"`) are
+#' is, so a lone "*" or the underscores of sample names (`"KO_1"`) are
 #' never markup. A backslash keeps a marker as it is: in R, `"a\\\\*b*"`
 #' draws "a*b*". Italics and bold cannot be nested in each other; the contents of
 #' a superscript or subscript can be italic or bold.
@@ -298,6 +298,9 @@ italic_labels <- function(x,
 #' common baseline. Labels with markup and line breaks are drawn as centred
 #' lines (plotmath has no line breaks).
 #'
+#' Groups given as text are ordered by their text, markers included (so
+#' `"*Gene1* cKO"` comes before `"WT"`); give a factor to set the order.
+#'
 #' @return The labels unchanged (but for escaped markers) when none has
 #'         markup and none is a gene; otherwise an expression vector, one
 #'         element per label
@@ -305,13 +308,13 @@ italic_labels <- function(x,
 #' @examples
 #' library(ggplot2)
 #' df <- data.frame(
-#'     genotype = c("WT", "*Kdm8*^fl/fl^; *Myh6*-Cre"),
+#'     genotype = c("WT", "*Gene1*^fl/fl^; *Gene2*-Cre"),
 #'     value = c(1, 2)
 #' )
 #' ggplot(df, aes(genotype, value)) +
 #'     geom_col() +
 #'     scale_x_discrete(labels = rich_labels)
-#' rich_labels(c("WT", "*Atrx* cKO"))
+#' rich_labels(c("WT", "*Gene1* cKO"))
 #'
 #' @seealso \code{\link{italic_labels}}
 #'
@@ -450,8 +453,10 @@ markup_label <- function(s,
 
 #' A piece of a label (escapes protected) as a plotmath call
 #'
-#' The first pair of markers is drawn in its style; the text before it, and
-#' the rest (read in turn), in the current face.
+#' The pieces of the label are joined side by side in one flat product
+#' (`a * b * c`, never `a * (b * c)`): deparsed for \code{geom_text(parse =
+#' TRUE)}, nested products would come back as parentheses, which plotmath
+#' draws.
 #'
 #' @param s A string, escapes protected
 #'
@@ -463,8 +468,29 @@ markup_label <- function(s,
 markup_call <- function(s,
                         bold = FALSE,
                         italic = FALSE) {
+    pieces <- markup_pieces(s, bold, italic)
+    if (!length(pieces)) return(NULL)
+    Reduce(function(a, b) bquote(.(a) * .(b)), pieces)
+}
+
+
+#' The pieces of a label, each in its style
+#'
+#' The first pair of markers is drawn in its style; the text before it, and
+#' the rest (read in turn), in the current face.
+#'
+#' @param s A string, escapes protected
+#'
+#' @param bold,italic Current face
+#'
+#' @return A list of plotmath calls and strings, in order
+#'
+#' @keywords internal
+markup_pieces <- function(s,
+                          bold,
+                          italic) {
     m <- regexpr(MARKUP_PATTERN, s, perl = TRUE)
-    if (m == -1) return(markup_text(s, bold, italic))
+    if (m == -1) return(Filter(Negate(is.null), list(markup_text(s, bold, italic))))
     start <- as.integer(m)
     end <- start + attr(m, "match.length")
     caps <- attr(m, "capture.start")[1, ]
@@ -472,23 +498,25 @@ markup_call <- function(s,
     # The group that matched: 1 bold, 2 italic, 3 superscript, 4 subscript
     k <- which(caps > 0)[1]
     inner <- substr(s, caps[k], caps[k] + lens[k] - 1)
+    # Raised or lowered text sits on an empty base, so that it does not bind
+    # to the text before it; several pieces are grouped with {} (invisible
+    # in plotmath, where () would be drawn)
+    raised <- function() {
+        x <- markup_call(inner, bold, italic)
+        if (is.call(x) && identical(x[[1]], as.name("*"))) call("{", x) else x
+    }
     styled <- switch(
         k,
-        markup_call(inner, bold = TRUE, italic = italic),
-        markup_call(inner, bold = bold, italic = TRUE),
-        # Raised or lowered on an empty base, so that it does not bind to the
-        # text before it
-        bquote("" ^ .(markup_call(inner, bold, italic))),
-        bquote("" [.(markup_call(inner, bold, italic))])
+        markup_pieces(inner, bold = TRUE, italic = italic),
+        markup_pieces(inner, bold = bold, italic = TRUE),
+        list(bquote("" ^ .(raised()))),
+        list(bquote("" [.(raised())]))
     )
-    pieces <- list(
-        markup_text(substr(s, 1, start - 1), bold, italic),
+    c(
+        Filter(Negate(is.null), list(markup_text(substr(s, 1, start - 1), bold, italic))),
         styled,
-        markup_call(substring(s, end), bold, italic)
+        markup_pieces(substring(s, end), bold, italic)
     )
-    pieces <- Filter(Negate(is.null), pieces)
-    # Pieces side by side ("*" in plotmath)
-    Reduce(function(a, b) bquote(.(a) * .(b)), pieces)
 }
 
 
@@ -520,26 +548,79 @@ markup_text <- function(s,
 
 #' A facet labeller that reads markup
 #'
-#' Strips are bold in bioToolkit themes, and the bold face does not apply to
-#' plotmath expressions, so labels with markup are made bold here.
+#' The face of the strip text does not apply to plotmath expressions, so
+#' labels with markup are given it here (strips are bold in bioToolkit
+#' themes).
 #'
 #' @param blank Values drawn as empty strips (e.g. the facet that only holds
 #'              the group markers), or NULL
 #'
-#' @param bold Whether the strip text is bold, default is TRUE
+#' @param face Face of the strip text: "bold" (default), "plain", "italic" or
+#'             "bold.italic"
 #'
 #' @return A labeller function for \code{facet_grid()} / \code{facet_wrap()}
 #'
 #' @keywords internal
 markup_labeller <- function(blank = NULL,
-                            bold = TRUE) {
+                            face = "bold") {
+    bold <- face %in% c("bold", "bold.italic")
+    italic <- face %in% c("italic", "bold.italic")
     function(labels) {
         lapply(labels, function(v) {
             v <- as.character(v)
             v[v %in% blank] <- ""
-            out <- rich_labels(v, bold = bold)
+            # Without markup the strip's own face applies, so only labels with
+            # markup are converted (an italic face: the others become italic)
+            out <- if (any(has_markup(v))) {
+                rich_labels(v, is.gene = italic, bold = bold)
+            } else {
+                unescape_markup(v)
+            }
             # Strips take a list with one expression per label
             if (is.expression(out)) lapply(out, as.expression) else out
         })
     }
+}
+
+
+#' A title that reads markup, in the plain face
+#'
+#' For axis titles and other plain text; bold titles (plot and legend
+#' titles) use \code{bold_title()}.
+#'
+#' @param x A string, a plotmath expression, or NULL
+#'
+#' @return `x`, as an expression when it is a string with markup
+#'
+#' @keywords internal
+rich_title <- function(x) {
+    if (!is.character(x) || length(x) != 1) return(x)
+    if (has_markup(x)) rich_labels(x)[[1]] else unescape_markup(x)
+}
+
+
+#' Labels with markup for text drawn in a panel
+#'
+#' \code{geom_text()} and ggrepel draw expressions from strings with
+#' `parse = TRUE`; labels are then plotmath strings (deparsed from
+#' \code{rich_labels()}), so that every label parses.
+#'
+#' @param x Character vector of labels
+#'
+#' @param bold Whether the text is bold (`fontface = "bold"` does not apply
+#'             to plotmath)
+#'
+#' @return A list with `label` (the labels, as plotmath strings when any has
+#'         markup) and `parse` (whether they must be parsed)
+#'
+#' @keywords internal
+parsed_labels <- function(x,
+                          bold = FALSE) {
+    x <- as.character(x)
+    if (!any(has_markup(x))) return(list(label = unescape_markup(x), parse = FALSE))
+    ex <- rich_labels(x, bold = bold)
+    list(
+        label = vapply(ex, function(e) paste(deparse(e), collapse = ""), character(1)),
+        parse = TRUE
+    )
 }

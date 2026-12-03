@@ -4,19 +4,21 @@
 \alias{markup_labeller}
 \title{A facet labeller that reads markup}
 \usage{
-markup_labeller(blank = NULL, bold = TRUE)
+markup_labeller(blank = NULL, face = "bold")
 }
 \arguments{
 \item{blank}{Values drawn as empty strips (e.g. the facet that only holds
 the group markers), or NULL}
 
-\item{bold}{Whether the strip text is bold, default is TRUE}
+\item{face}{Face of the strip text: "bold" (default), "plain", "italic" or
+"bold.italic"}
 }
 \value{
 A labeller function for \code{facet_grid()} / \code{facet_wrap()}
 }
 \description{
-Strips are bold in bioToolkit themes, and the bold face does not apply to
-plotmath expressions, so labels with markup are made bold here.
+The face of the strip text does not apply to plotmath expressions, so
+labels with markup are given it here (strips are bold in bioToolkit
+themes).
 }
 \keyword{internal}

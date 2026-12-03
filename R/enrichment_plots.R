@@ -1129,7 +1129,11 @@ plot_enrichment_dots <- function(
     # PDF device; each strip is padded by half its difference to the thickest
     grDevices::pdf(NULL)
     name_h <- tryCatch(vapply(strip_names, function(nm) {
-        g <- grid::textGrob(nm, gp = grid::gpar(fontsize = sz$small, fontface = "bold", lineheight = 0.9))
+        # Names with markup are measured as drawn (expressions)
+        g <- grid::textGrob(
+            rich_labels(nm, bold = TRUE),
+            gp = grid::gpar(fontsize = sz$small, fontface = "bold", lineheight = 0.9)
+        )
         grid::convertHeight(grid::grobHeight(g), "pt", valueOnly = TRUE)
     }, numeric(1)), finally = grDevices::dev.off())
     strip_pad <- unname(max(name_h) - name_h) / 2
@@ -1233,7 +1237,11 @@ plot_enrichment_dots <- function(
                 margin = if (vertical) margin(3, pad, 3, pad) else margin(pad, 3, pad, 3)
             )
             p <- p +
-                (if (vertical) facet_grid(rows = vars(.data$panel)) else facet_grid(cols = vars(.data$panel))) +
+                (if (vertical) {
+                    facet_grid(rows = vars(.data$panel), labeller = markup_labeller())
+                } else {
+                    facet_grid(cols = vars(.data$panel), labeller = markup_labeller())
+                }) +
                 theme(
                     strip.background = element_rect(fill = grDevices::colorRampPalette(c("white", pal[1]))(3)[2],
                                                     colour = "black",
@@ -1257,7 +1265,7 @@ plot_enrichment_dots <- function(
         p <- plots[[1]]
         # Colour bar and size legend side by side
         if (legend.layout == "columns") p <- p + theme(legend.box = "horizontal", legend.box.just = "top")
-        if (!is.null(title)) p <- p + labs(title = title) + theme(plot.title.position = "plot")
+        if (!is.null(title)) p <- p + labs(title = bold_title(title)) + theme(plot.title.position = "plot")
         attr(p, "source_data") <- src
         return(p)
     }
@@ -1274,7 +1282,7 @@ plot_enrichment_dots <- function(
     # Stacked panels with a shared x range keep only the bottom x-axis, as
     # facets would (patchwork drops axes identical to their neighbour's)
     axes <- if (shared.scale && identical(as.numeric(ncol), 1)) "collect_x" else "keep"
-    annotation <- patchwork::plot_annotation(title = title, theme = theme(
+    annotation <- patchwork::plot_annotation(title = bold_title(title), theme = theme(
         plot.title = element_text(size = sz$large, face = "bold", hjust = 0),
         plot.background = element_rect(fill = if (transparent_bg) "transparent" else bg, colour = NA)
     ))

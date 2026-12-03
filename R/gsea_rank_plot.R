@@ -393,7 +393,12 @@ plot_gsea_rank <- function(
     p <- patchwork::wrap_plots(plots, ncol = 1) +
         patchwork::plot_annotation(
             title = title,
-            subtitle = comparison,
+            # A comparison with markup sets its own italics (bold throughout)
+            subtitle = if (is.character(comparison) && has_markup(comparison)) {
+                rich_labels(comparison, bold = TRUE)[[1]]
+            } else {
+                comparison
+            },
             theme = theme(
                 plot.title = element_text(size = sz$large, face = "bold", hjust = 0, lineheight = 1,
                                           margin = margin(b = if (is.null(comparison)) 4 else 1)),

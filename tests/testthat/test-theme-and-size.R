@@ -57,53 +57,94 @@ test_that("italic_labels sets only genes in italics", {
 
 test_that("rich_labels reads italics, bold, superscripts and subscripts", {
     # No markup and no genes: the labels are returned as they are
-    expect_identical(rich_labels(c("WT", "PAB_1wk", "*")), c("WT", "PAB_1wk", "*"))
-    out <- rich_labels(c("WT", "*Atrx* cKO"))
+    expect_identical(rich_labels(c("WT", "KO_1", "*")), c("WT", "KO_1", "*"))
+    out <- rich_labels(c("WT", "*Gene1* cKO"))
     expect_true(is.expression(out))
     expect_equal(out[[1]], "WT")
-    expect_equal(out[[2]], quote(italic("Atrx") * " cKO"))
+    expect_equal(out[[2]], quote(italic("Gene1") * " cKO"))
     # A superscript gives every label an invisible one, for a common baseline
-    geno <- rich_labels(c("WT", "*Kdm8*^fl/fl^"))
+    geno <- rich_labels(c("WT", "*Gene1*^fl/fl^"))
     expect_equal(geno[[1]], quote("WT" * vphantom("" ^ "X")))
-    expect_equal(geno[[2]], quote(italic("Kdm8") * "" ^ "fl/fl" * vphantom("" ^ "X")))
+    expect_equal(geno[[2]], quote(italic("Gene1") * "" ^ "fl/fl" * vphantom("" ^ "X")))
     expect_equal(rich_labels("CD45~high~")[[1]], quote("CD45" * "" ["high"] * vphantom("" ["X"])))
     # Bold throughout: italics become bold italics
-    expect_equal(rich_labels("*Atrx* KO", bold = TRUE)[[1]], quote(bolditalic("Atrx") * bold(" KO")))
+    expect_equal(rich_labels("*Gene1* KO", bold = TRUE)[[1]], quote(bolditalic("Gene1") * bold(" KO")))
     expect_equal(rich_labels("**a** b")[[1]], quote(bold("a") * " b"))
     # Genes without markup are italic; labels with markup follow it
-    genes <- rich_labels(c("Cd3e", "*Atrx* cKO"), is.gene = TRUE)
+    genes <- rich_labels(c("Cd3e", "*Gene1* cKO"), is.gene = TRUE)
     expect_equal(genes[[1]], quote(italic("Cd3e")))
-    expect_equal(genes[[2]], quote(italic("Atrx") * " cKO"))
+    expect_equal(genes[[2]], quote(italic("Gene1") * " cKO"))
     # Escaped markers are drawn as they are
     expect_identical(rich_labels("a\\*b*"), "a*b*")
     expect_equal(rich_labels(c("a\\*b*", "*c*"))[[1]], "a*b*")
     # Line breaks with markup are stacked
     expect_equal(
-        rich_labels("*Atrx*\nKO")[[1]],
-        quote(atop(displaystyle(italic("Atrx")), displaystyle("KO")))
+        rich_labels("*Gene1*\nKO")[[1]],
+        quote(atop(displaystyle(italic("Gene1")), displaystyle("KO")))
     )
-    expect_identical(strip_markup(c("*Kdm8*^fl/fl^; *Myh6*-Cre", "**B** \\*")), c("Kdm8fl/fl; Myh6-Cre", "B *"))
+    expect_identical(strip_markup(c("*Gene1*^fl/fl^; *Gene2*-Cre", "**B** \\*")), c("Gene1fl/fl; Gene2-Cre", "B *"))
     # Legend titles: bold with markup, plain strings left to the theme
     expect_identical(bold_title("Value\n(z-score)"), "Value\n(z-score)")
-    expect_equal(bold_title("*Atrx* CPM"), quote(bolditalic("Atrx") * bold(" CPM")))
+    expect_equal(bold_title("*Gene1* CPM"), quote(bolditalic("Gene1") * bold(" CPM")))
 })
 
 test_that("markup is drawn in heatmap strips, legends and labels", {
     set.seed(1)
     m <- matrix(rnorm(24), 4, dimnames = list(paste0("G", 1:4), paste0("S", 1:6)))
     cd <- data.frame(
-        genotype = rep(c("WT", "*Kdm8*^fl/fl^"), each = 3),
-        region = rep(c("*Atrx* RV", "LV"), 3),
+        genotype = rep(c("WT", "*Gene1*^fl/fl^"), each = 3),
+        region = rep(c("*Gene1* RV", "LV"), 3),
         row.names = colnames(m)
     )
     p <- plot_heatmap(m, column.data = cd, group.by = "genotype", split.by = "region")
     # The strips get expressions, bold throughout
-    strips <- p$facet$params$labeller(data.frame(x_group = c("*Atrx* RV", "LV", ".strip")))
-    expect_equal(strips[[1]][[1]][[1]], quote(bolditalic("Atrx") * bold(" RV")))
+    strips <- p$facet$params$labeller(data.frame(x_group = c("*Gene1* RV", "LV", ".strip")))
+    expect_equal(strips[[1]][[1]][[1]], quote(bolditalic("Gene1") * bold(" RV")))
     expect_identical(strips[[1]][[3]][[1]], "")
     grDevices::pdf(NULL)
     on.exit(grDevices::dev.off())
     expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
+})
+
+test_that("labels with markup parse back as drawn, without parentheses", {
+    # One flat product: deparsed and parsed again it is the same expression
+    ex <- rich_labels(c("*Cd19*^+^ B", "x^*fl* a^"), bold = TRUE)
+    lab <- parsed_labels(c("*Cd19*^+^ B", "x^*fl* a^"), bold = TRUE)
+    expect_true(lab$parse)
+    expect_false(any(grepl("(", lab$label, fixed = TRUE) & !grepl("bold(", lab$label, fixed = TRUE)))
+    expect_identical(lapply(lab$label, function(l) parse(text = l)[[1]]), as.list(ex))
+    expect_false(grepl("* (", deparse1(ex[[1]]), fixed = TRUE))
+    # Without markup, text is drawn as it is
+    expect_identical(parsed_labels(c("WT", "KO_1")), list(label = c("WT", "KO_1"), parse = FALSE))
+    # Plain titles stay strings
+    expect_identical(rich_title("Mean CPM"), "Mean CPM")
+    expect_equal(rich_title("*Gene1* KO"), quote(italic("Gene1") * " KO"))
+    expect_null(rich_title(NULL))
+    # Strips: only labels with markup are converted, in the strip's face
+    plain <- markup_labeller(face = "plain")(data.frame(panel = c("WT", "*Gene1* KO")))
+    expect_equal(plain[[1]][[2]][[1]], quote(italic("Gene1") * " KO"))
+    expect_identical(markup_labeller()(data.frame(panel = c("WT", "KO")))[[1]], c("WT", "KO"))
+})
+
+test_that("plots read markup in group names, panels and titles", {
+    set.seed(1)
+    df <- data.frame(value = rnorm(60), g = rep(c("WT", "*Gene1* cKO"), 30), s = rep(c("A", "*B*"), each = 30))
+    p <- plot_violin(df, value = "value", group.by = "g", split.by = "s", group.labels = "axis",
+                     title = "*Gene1* score")
+    expect_equal(p$labels$title, quote(bolditalic("Gene1") * bold(" score")))
+    built <- ggplot2::ggplot_build(p)
+    x_labels <- built$layout$panel_scales_x[[1]]$get_labels()
+    expect_equal(x_labels[[1]], quote(italic("Gene1") * " cKO"))
+    expect_equal(p$facet$params$labeller(data.frame(split = "*B*"))[[1]][[1]][[1]], quote(bolditalic("B")))
+
+    rk <- data.frame(feature = paste0("G", 1:20), score = rnorm(20), sp = rep(c("WT", "*Gene1* cKO"), 10))
+    r <- suppressMessages(plot_rank(rk, rank.by = "score", feature.col = "feature", split.by = "sp",
+                                    y.title = "*Gene1* score"))
+    expect_equal(r$labels$y, quote(italic("Gene1") * " score"))
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off())
+    expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
+    expect_s3_class(ggplot2::ggplotGrob(r), "gtable")
 })
 
 test_that("panel_size_theme returns the expected units", {

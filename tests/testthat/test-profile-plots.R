@@ -135,13 +135,13 @@ test_that("plot_profile_heatmap reads markup and gives its legend", {
     ht <- plot_profile_heatmap(
         mats,
         upstream = 1000,
-        legend.title = "*Atrx* CPM",
-        titles = c("WT", "*Atrx* cKO"),
-        row.split = rep(c("*Atrx* bound", "Other"), each = 20)
+        legend.title = "*Gene1* CPM",
+        titles = c("WT", "*Gene1* cKO"),
+        row.split = rep(c("*Gene1* bound", "Other"), each = 20)
     )
-    expect_equal(ht@ht_list$KO@column_title[[1]], quote(italic("Atrx") * " cKO"))
-    expect_equal(ht@ht_list$WT@row_title[[1]], quote(italic("Atrx") * " bound"))
-    expect_equal(ht@ht_list$WT@matrix_legend_param$title, quote(bolditalic("Atrx") * bold(" CPM")))
+    expect_equal(ht@ht_list$KO@column_title[[1]], quote(italic("Gene1") * " cKO"))
+    expect_equal(ht@ht_list$WT@row_title[[1]], quote(italic("Gene1") * " bound"))
+    expect_equal(ht@ht_list$WT@matrix_legend_param$title, quote(bolditalic("Gene1") * bold(" CPM")))
 
     # The colour legend of the shared scale, once
     lg <- extract_legend(ht)

@@ -499,7 +499,8 @@ manipulate_sc_plot <- function(plot,
   }
   # Set legend title
   if (!is.null(legend.title)) {
-    plot <- plot + labs(color = legend.title)
+    # Titles with markup are expressions, which take their face here
+    plot <- plot + labs(color = if (legend.title.bold) bold_title(legend.title) else rich_title(legend.title))
     face <- if (legend.title.bold) "bold" else "plain"
     plot <- plot + theme(legend.title = element_text(face = face, size = legend.title.size))
   }
