@@ -2,18 +2,19 @@
 % Please edit documentation in R/dot_grid.R
 \name{dot_grid_plot}
 \alias{dot_grid_plot}
-\title{Draw a grid of dots}
+\title{Draw a grid of dots or tiles}
 \usage{
 dot_grid_plot(
   df,
   x.labels,
   y.labels,
+  geom = "dot",
   x.italic = FALSE,
   y.italic = FALSE,
-  size.limits,
-  size.breaks,
+  size.limits = NULL,
+  size.breaks = NULL,
   size.labels = waiver(),
-  size.title,
+  size.title = NULL,
   fill.colours,
   fill.limits,
   fill.center = NULL,
@@ -26,6 +27,8 @@ dot_grid_plot(
   outline.title = NULL,
   strip.axis = NULL,
   strip.style = "strip",
+  strip.title = NULL,
+  x.angle = 45,
   cell.width = 0.18,
   cell.height = 0.18,
   x.group.side = "opposite",
@@ -41,23 +44,32 @@ dot_grid_plot(
 \item{df}{One row per dot, with columns `x` and `y` (factors; their levels
 give the order of the columns from left to right and of the rows
 from top to bottom, and must be unique across groups), `size`
-(NA: no dot, but the row and column are kept),
+(NA: no dot, but the row and column are kept; not used for
+tiles),
 `fill`, and optionally `x_group` / `y_group` (factors: column /
 row groups), `outline` (logical: significant dots, drawn opaque
-with a dark ring; the others are faded) and `strip` (the colour
-of the row or column, for the group markers)}
+with a dark ring; the others are faded), `strip` (the colour
+of the row or column, for the group markers), `strip_label`
+(the group each marker colour stands for, for its legend) and
+`label` (text drawn on the cell, e.g. "*"; NA or "" for none)}
 
 \item{x.labels, y.labels}{Display labels named by level of `x` / `y`}
+
+\item{geom}{"dot" (default; dots sized by `size`, on grid lines, with axis
+lines and ticks) or "tile" (a heatmap: tiles coloured by
+`fill` that fill their cells but for a thin gap, no size
+legend, no axis lines or ticks)}
 
 \item{x.italic, y.italic}{Whether each label is set in italics (genes):
 logical vectors named by level, or a single value}
 
 \item{size.limits}{Range of `size` mapped to dot areas; values beyond are
-drawn at the nearest end}
+drawn at the nearest end (dots only)}
 
-\item{size.breaks, size.labels}{Breaks and labels of the size legend}
+\item{size.breaks, size.labels}{Breaks and labels of the size legend (dots
+only)}
 
-\item{size.title}{Title of the size legend}
+\item{size.title}{Title of the size legend (dots only)}
 
 \item{fill.colours}{Colours of the fill scale, from low to high}
 
@@ -90,6 +102,12 @@ rows (one per row, left of the grid), or NULL for none}
 \item{strip.style}{"strip" (a narrow band of tiles) or "dot" (one coloured
 dot per row or column)}
 
+\item{strip.title}{Title of a legend of the marker colours (one key per
+`strip_label`), or NULL (default) for none. Not with
+`outline`}
+
+\item{x.angle}{Angle of the x-axis labels: 45 (default), 90 or 0}
+
 \item{cell.width, cell.height}{Size of one column / row in inches}
 
 \item{x.group.side, y.group.side}{Side of the column / row groups: "opposite"
@@ -110,6 +128,6 @@ NULL for black}
 A ggplot object
 }
 \description{
-Draw a grid of dots
+Draw a grid of dots or tiles
 }
 \keyword{internal}

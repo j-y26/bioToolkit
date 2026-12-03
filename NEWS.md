@@ -55,6 +55,20 @@
   no longer overlap; stacked log axes get about 3 breaks, and stacked
   columns (`flip = TRUE`) are 0.8 in wide by default.
 
+## Heatmaps
+
+* New `plot_heatmap()`: a heatmap of any numeric matrix (features x
+  columns, e.g. genes x samples) or long table (e.g. a score per program,
+  cell type and contrast), with fixed cell sizes (`cell.width`,
+  `cell.height`). Rows and columns are drawn in the order given (no
+  clustering). `features` as a named list draws blocks of rows; `group.by`
+  marks the columns by group (dot or strip, with a legend for a matrix) and
+  `split.by` arranges them in blocks, as `DotPlot_bioToolkit()`. `scale`
+  z-scores rows or columns (default `"none"`); signed values get a
+  diverging scale centred on 0. `marks` draws text on the tiles (e.g. "*";
+  a logical matrix draws "*" where TRUE). `flip` rotates the heatmap,
+  `x.angle` sets the angle of the labels below it.
+
 # bioToolkit 1.4.2
 
 ## Enrichment
