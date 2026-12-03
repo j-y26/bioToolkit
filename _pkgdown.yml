@@ -200,6 +200,15 @@ reference:
   - plot_de_dots
   - plot_fc_quadrant
 
+- title: "Genomic signal: profiles around regions"
+  desc: >
+    ATAC, ChIP or CUT&RUN signal in bins around TSSs, peaks or scaled gene
+    bodies: profile heatmaps side by side and mean profiles, as deepTools
+    plotHeatmap and plotProfile.
+  contents:
+  - plot_profile_heatmap
+  - plot_profile
+
 - title: Gene-set enrichment
   desc: >
     Over-representation and GSEA results from clusterProfiler, fgsea or GSEA:

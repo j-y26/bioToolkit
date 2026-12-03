@@ -14,6 +14,23 @@
   patchworks and ComplexHeatmap figures (with a list of `Legend()` objects
   packed side by side).
 
+## Genomic signal profiles
+
+* New `plot_profile_heatmap()`: profile heatmaps of a signal (ATAC, ChIP,
+  CUT&RUN) around regions, one per sample or condition, side by side, with
+  the mean profile on top, as deepTools `plotHeatmap`. Takes a named list of
+  region x bin matrices, plain (with `upstream` / `downstream` in bp, and
+  `body.bins` for scaled regions) or from
+  `EnrichedHeatmap::normalizeToMatrix()`. The panels share their row order
+  (mean signal over all matrices by default, or `row.order`), colour scale
+  (0 to the 99th percentile by default; diverging for signed values) and
+  profile axis. `row.split` draws groups of regions as blocks, with one
+  profile line per group. Heatmap bodies are rasterized at 1000 dpi. Returns
+  a ComplexHeatmap figure for `save_plot()` / `save_figure_set()`.
+* New `plot_profile()`: the mean profiles alone, one line per matrix, as
+  deepTools `plotProfile`; groups of regions as panels, optional standard
+  error band, fixed panel size and source data.
+
 # bioToolkit 1.4.2
 
 ## Enrichment

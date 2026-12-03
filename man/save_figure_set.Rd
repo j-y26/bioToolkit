@@ -25,8 +25,11 @@ missing folders are created}
 
 \item{legends}{ComplexHeatmap only: a list of \code{Legend()} objects
 drawn, side by side in one row, in the "_withLegend"
-version instead of the heatmap's own legends. If NULL
-(default), the heatmap's own legends are drawn}
+version. Build the heatmap without its own legends
+(`show_heatmap_legend = FALSE` in \code{Heatmap()},
+`show_legend = FALSE` in \code{HeatmapAnnotation()}), or
+they are drawn too. If NULL (default), the heatmap's own
+legends are drawn}
 
 \item{legend.file}{Whether to also save the legend alone as
 `<path>_legend.<format>`, default is FALSE. For ggplots
@@ -55,7 +58,8 @@ A small utility writing the files of one figure in one call:
 Without the legend: ggplots get `legend.position = "none"` (on every plot
 of a patchwork); heatmaps are drawn with `show_heatmap_legend = FALSE` and
 `show_annotation_legend = FALSE`. With the legend, the figure is drawn as
-it is, or, for a heatmap with `legends`, with those legends on the right.
+it is, or, for a heatmap with `legends`, with those legends added on the
+right (`heatmap_legend_list` of \code{draw()}).
 }
 \examples{
 library(ggplot2)
