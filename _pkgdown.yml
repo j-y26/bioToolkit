@@ -103,13 +103,14 @@ articles:
 reference:
 - title: Figure essentials
   desc: >
-    Shared by every plot: the theme, fixed panel sizes, saving to PDF and PNG,
-    legends as separate files, the data behind a plot, italic gene names.
+    Shared by every plot: the theme, fixed panel sizes, saving to PDF and PNG
+    (ggplot2 and ComplexHeatmap), legends as separate files, the data behind a plot, italic gene names.
     Guide: [Figure essentials and colours](../articles/figures.html).
   contents:
   - theme_bioToolkit
   - panel_size_theme
   - save_plot
+  - save_figure_set
   - extract_legend
   - export_source_data
   - italic_labels

@@ -136,6 +136,17 @@ has_fixed_size <- function(gt) {
 #'              A legend from \code{\link{extract_legend}} is saved on its own,
 #'              sized to fit, with a small margin.
 #'
+#'              ComplexHeatmap figures (a \code{Heatmap}, an
+#'              \code{EnrichedHeatmap}, a list of them joined with `+`, or
+#'              legends made with \code{Legend()} / \code{packLegend()}) are
+#'              drawn with \code{ComplexHeatmap::draw()} on the kind of device
+#'              they are written with, measured, and written at that size,
+#'              titles, annotations and legends included. Their size is fixed
+#'              when the heatmap bodies have an absolute `width` and `height`
+#'              (e.g. \code{width = unit(2, "in")}); otherwise give `width`
+#'              and `height`. \code{draw()} paints a white background by
+#'              default; here it is `bg` (transparent unless given).
+#'
 #'              Files are written with cairo when R has it
 #'              (\code{capabilities("cairo")}): \code{\link[grDevices]{cairo_pdf}}
 #'              for PDFs, and \code{\link[grDevices]{png}} (or \code{jpeg()},
@@ -146,8 +157,10 @@ has_fixed_size <- function(gt) {
 #'              cairo, for other formats (e.g. SVG), or when `device` is given,
 #'              \code{ggsave()}'s device is used and `family` is ignored.
 #'
-#' @param plot A ggplot or patchwork object, or a legend from
-#'             \code{\link{extract_legend}}
+#' @param plot A ggplot or patchwork object, a legend from
+#'             \code{\link{extract_legend}}, or a ComplexHeatmap figure: a
+#'             \code{Heatmap} (or \code{EnrichedHeatmap}), a
+#'             \code{HeatmapList}, or \code{Legends}
 #'
 #' @param filename File to save to; the format is inferred from the extension
 #'                 (".pdf", ".png", ".svg", ".tiff", ...)
@@ -169,7 +182,13 @@ has_fixed_size <- function(gt) {
 #'               (e.g. Liberation Sans, which has Arial's widths, or the wider
 #'               DejaVu Sans). NULL keeps the devices' default "sans"
 #'
+#' @param draw.args A list of arguments of \code{ComplexHeatmap::draw()} for
+#'                  ComplexHeatmap figures, e.g. `list(column_title = "Title",
+#'                  ht_gap = grid::unit(0.1, "in"))`. Default is NULL. Not used
+#'                  for ggplots
+#'
 #' @param ... Additional arguments passed to \code{\link[ggplot2]{ggsave}}
+#'            (not used for ComplexHeatmap figures)
 #'
 #' @return The width and height of the saved file in inches, invisibly
 #'
@@ -180,8 +199,19 @@ has_fixed_size <- function(gt) {
 #' f <- tempfile(fileext = ".pdf")
 #' save_plot(p, f)
 #'
-#' @seealso \code{\link{panel_size_theme}}, \code{\link{export_source_data}},
-#'          \code{\link{extract_legend}}
+#' \dontrun{
+#' # ComplexHeatmap: fixed body size, so the file is sized to fit
+#' ht <- ComplexHeatmap::Heatmap(
+#'     matrix(rnorm(60), 10),
+#'     name = "z",
+#'     width = grid::unit(1.5, "in"),
+#'     height = grid::unit(2, "in")
+#' )
+#' save_plot(ht, "heatmap.pdf", draw.args = list(column_title = "Genes"))
+#' }
+#'
+#' @seealso \code{\link{save_figure_set}}, \code{\link{panel_size_theme}},
+#'          \code{\link{export_source_data}}, \code{\link{extract_legend}}
 #'
 #' @export
 #'
@@ -192,59 +222,41 @@ save_plot <- function(plot,
                       dpi = 1000,
                       bg = NULL,
                       family = "Arial",
+                      draw.args = NULL,
                       ...) {
-    is_legend <- inherits(plot, "bt_legend")
-    if (!(is_ggplot(plot) || inherits(plot, "patchwork") || is_legend)) {
-        stop("`plot` must be a ggplot, a patchwork or a legend from extract_legend()", call. = FALSE)
-    }
-    dots <- list(...)
     # NULL keeps the devices' own default family
     if (is.null(family)) family <- "sans"
+    # ComplexHeatmap figures are drawn with draw(), not built as a gtable
+    if (is_complex_heatmap(plot)) {
+        if (...length()) message("Arguments in `...` are not used for ComplexHeatmap figures")
+        return(save_complex_heatmap(
+            plot,
+            filename,
+            width = width,
+            height = height,
+            dpi = dpi,
+            bg = bg,
+            family = family,
+            draw.args = draw.args
+        ))
+    }
+    is_legend <- inherits(plot, "bt_legend")
+    if (!(is_ggplot(plot) || inherits(plot, "patchwork") || is_legend)) {
+        stop("`plot` must be a ggplot, a patchwork, a legend from extract_legend() ",
+             "or a ComplexHeatmap figure", call. = FALSE)
+    }
+    dots <- list(...)
     # PDFs and raster files are written with cairo when R has it: base pdf()
     # draws the hyphen "-" with the minus glyph (ISOLatin1 encoding), cannot
     # draw Unicode (Greek letters) and does not embed its fonts. Both cairo
     # devices take the same `family`, used for all text without a font of its
     # own (ggplot2's default ""): left to "sans", cairo PDFs get Helvetica (or
     # a stand-in) while PNGs get the system's sans-serif
-    ext <- tolower(sub(".*\\.", "", filename))
+    ext <- file_extension(filename)
     use_cairo <- is.null(dots$device) &&
         capabilities("cairo") &&
         ext %in% c("pdf", "png", "jpg", "jpeg", "tif", "tiff", "bmp")
-    # Opens the cairo device of the file's format; sizes come in inches
-    cairo_dev <- function(filename, width, height, bg = "white", ...) {
-        if (ext == "pdf") {
-            return(grDevices::cairo_pdf(
-                filename,
-                width = width,
-                height = height,
-                bg = bg,
-                ...,
-                family = family
-            ))
-        }
-        raster_fun <- switch(
-            ext,
-            png = grDevices::png,
-            jpg = ,
-            jpeg = grDevices::jpeg,
-            tif = ,
-            tiff = grDevices::tiff,
-            bmp = grDevices::bmp
-        )
-        # ggsave() passes `res` and `units` only to a device function that
-        # declares them, so both are set here
-        raster_fun(
-            filename,
-            width = width,
-            height = height,
-            units = "in",
-            res = dpi,
-            bg = bg,
-            ...,
-            type = "cairo",
-            family = family
-        )
-    }
+    cairo_dev <- file_device(ext, family, dpi)
     # Build the gtable once, on the same device it will be saved with, and
     # draw that exact gtable so measured and saved layouts cannot differ. The
     # measuring device is kept small (1 inch), as only its fonts matter
@@ -322,6 +334,355 @@ save_plot <- function(plot,
         )
     )
     invisible(dims)
+}
+
+
+#' Lower-case extension of a file name
+#'
+#' @param filename A file name
+#'
+#' @return The extension without the dot, e.g. "pdf"
+#'
+#' @keywords internal
+file_extension <- function(filename) {
+    tolower(sub(".*\\.", "", filename))
+}
+
+
+#' Device function writing one file format
+#'
+#' PDFs are written with \code{cairo_pdf()}, raster formats with
+#' `type = "cairo"`, both with the given font `family`; without cairo, the
+#' base \code{pdf()} and raster devices are used and `family` is not set. SVG
+#' (a cairo device in R) takes the family too.
+#'
+#' @param ext File extension ("pdf", "png", "jpeg", "tiff", "bmp", "svg")
+#'
+#' @param family Font family
+#'
+#' @param dpi Resolution of raster formats
+#'
+#' @param cairo Whether to use the cairo devices, default is TRUE
+#'
+#' @return A function(filename, width, height, bg, ...) opening the device,
+#'         with sizes in inches
+#'
+#' @keywords internal
+file_device <- function(ext,
+                        family,
+                        dpi,
+                        cairo = TRUE) {
+    force(ext)
+    force(family)
+    force(dpi)
+    function(filename, width, height, bg = "white", ...) {
+        if (ext == "pdf") {
+            if (!cairo) {
+                return(grDevices::pdf(filename, width = width, height = height, bg = bg, ...))
+            }
+            return(grDevices::cairo_pdf(
+                filename,
+                width = width,
+                height = height,
+                bg = bg,
+                ...,
+                family = family
+            ))
+        }
+        if (ext == "svg") {
+            return(grDevices::svg(
+                filename,
+                width = width,
+                height = height,
+                bg = bg,
+                ...,
+                family = family
+            ))
+        }
+        raster_fun <- switch(
+            ext,
+            png = grDevices::png,
+            jpg = ,
+            jpeg = grDevices::jpeg,
+            tif = ,
+            tiff = grDevices::tiff,
+            bmp = grDevices::bmp,
+            stop("Unsupported file format: .", ext, call. = FALSE)
+        )
+        # ggsave() passes `res` and `units` only to a device function that
+        # declares them, so both are set here
+        args <- list(
+            filename,
+            width = width,
+            height = height,
+            units = "in",
+            res = dpi,
+            bg = bg,
+            ...
+        )
+        if (cairo) args <- c(args, list(type = "cairo", family = family))
+        do.call(raster_fun, args)
+    }
+}
+
+
+#' Whether an object is a ComplexHeatmap figure
+#'
+#' @param x Any object
+#'
+#' @return TRUE for a Heatmap (including an EnrichedHeatmap), a HeatmapList or
+#'         Legends
+#'
+#' @keywords internal
+is_complex_heatmap <- function(x) {
+    isS4(x) && (methods::is(x, "Heatmap") || methods::is(x, "HeatmapList") || methods::is(x, "Legends"))
+}
+
+
+#' Save a ComplexHeatmap figure sized to fit
+#'
+#' Draws the figure on a small device of the format it is written in (so that
+#' font metrics match), measures the drawn size, then draws it again into the
+#' file at that size. Legends get a margin of the theme's small text size on
+#' each side, as \code{\link{extract_legend}} legends.
+#'
+#' @param plot A Heatmap, HeatmapList or Legends
+#'
+#' @param filename,width,height,dpi,bg,family,draw.args As in
+#'        \code{\link{save_plot}}
+#'
+#' @return The width and height of the saved file in inches, invisibly
+#'
+#' @keywords internal
+save_complex_heatmap <- function(plot,
+                                 filename,
+                                 width,
+                                 height,
+                                 dpi,
+                                 bg,
+                                 family,
+                                 draw.args) {
+    check_installed("ComplexHeatmap", reason = "to save heatmaps")
+    if (!is.null(draw.args) && !is.list(draw.args)) stop("`draw.args` must be a list", call. = FALSE)
+    ext <- file_extension(filename)
+    if (is.null(bg)) bg <- "transparent"
+    # JPEG and BMP have no alpha channel: white instead of transparent
+    if (ext %in% c("jpg", "jpeg", "bmp") && (is.na(bg) || identical(bg, "transparent"))) bg <- "white"
+    is_legend <- methods::is(plot, "Legends")
+    cairo <- capabilities("cairo")
+    if (ext == "svg" && !cairo) stop("SVG needs R built with cairo", call. = FALSE)
+    open_dev <- file_device(ext, family, dpi, cairo = cairo)
+
+    # Heatmaps: draw()'s white background replaced by `bg`, unless given in
+    # draw.args. Legends are drawn at the centre of the device
+    args <- if (is_legend) list() else list(background = bg)
+    args <- utils::modifyList(args, as.list(draw.args))
+    draw_figure <- function() do.call(ComplexHeatmap::draw, c(list(plot), args))
+    pad <- if (is_legend) theme_sizes()$small / 72 else 0
+
+    # Measure on a 1-inch device of the same format; the caller's device is
+    # made current again whatever happens
+    old_dev <- grDevices::dev.cur()
+    tmp <- tempfile(fileext = paste0(".", ext))
+    on.exit(unlink(tmp), add = TRUE)
+    open_dev(tmp, width = 1, height = 1)
+    measure_dev <- grDevices::dev.cur()
+    size <- tryCatch({
+        drawn <- draw_figure()
+        w <- if (is_legend) ComplexHeatmap::width.Legends(plot) else ComplexHeatmap::width.HeatmapList(drawn)
+        h <- if (is_legend) ComplexHeatmap::height.Legends(plot) else ComplexHeatmap::height.HeatmapList(drawn)
+        # A body without an absolute size takes the device's ("npc" / "null")
+        types <- unlist(c(grid::unitType(w, recurse = TRUE), grid::unitType(h, recurse = TRUE)))
+        list(
+            fixed = !any(types %in% c("npc", "null")),
+            dims = c(
+                width = grid::convertWidth(w, "in", valueOnly = TRUE) + 2 * pad,
+                height = grid::convertHeight(h, "in", valueOnly = TRUE) + 2 * pad
+            )
+        )
+    }, finally = {
+        grDevices::dev.off(measure_dev)
+        if (old_dev > 1) grDevices::dev.set(old_dev)
+    })
+    if (size$fixed) {
+        dims <- size$dims
+        if (!is.null(width) || !is.null(height)) {
+            message("The heatmap has a fixed size; `width` and `height` are ignored")
+        }
+    } else {
+        if (is.null(width) || is.null(height)) {
+            stop("The heatmap has no fixed size: give `width` and `height` in inches, or give the ",
+                 "heatmap bodies an absolute `width` and `height`", call. = FALSE)
+        }
+        dims <- c(width = width, height = height)
+    }
+
+    open_dev(filename, width = dims[["width"]], height = dims[["height"]], bg = bg)
+    out_dev <- grDevices::dev.cur()
+    tryCatch(draw_figure(), finally = {
+        grDevices::dev.off(out_dev)
+        if (old_dev > 1) grDevices::dev.set(old_dev)
+    })
+    invisible(dims)
+}
+
+
+#' @title Save a figure with and without its legend
+#'
+#' @description A small utility writing the files of one figure in one call:
+#'              `<path>.pdf` / `.png` without the legend, and
+#'              `<path>_withLegend.pdf` / `.png` with it, each sized to fit
+#'              by \code{\link{save_plot}}. Takes ggplots, patchworks and
+#'              ComplexHeatmap figures (including EnrichedHeatmap).
+#'
+#' @param plot A ggplot, a patchwork, or a ComplexHeatmap \code{Heatmap} /
+#'             \code{HeatmapList}
+#'
+#' @param path Path of the files without extension, e.g. "figures/heatmap";
+#'             missing folders are created
+#'
+#' @param formats File formats, default is `c("pdf", "png")`
+#'
+#' @param legends ComplexHeatmap only: a list of \code{Legend()} objects
+#'                drawn, side by side in one row, in the "_withLegend"
+#'                version. Build the heatmap without its own legends
+#'                (`show_heatmap_legend = FALSE` in \code{Heatmap()},
+#'                `show_legend = FALSE` in \code{HeatmapAnnotation()}), or
+#'                they are drawn too. If NULL (default), the heatmap's own
+#'                legends are drawn
+#'
+#' @param legend.file Whether to also save the legend alone as
+#'                    `<path>_legend.<format>`, default is FALSE. For ggplots
+#'                    (not patchworks) the legend of \code{\link{extract_legend}};
+#'                    for heatmaps, `legends` (which must be given)
+#'
+#' @param draw.args ComplexHeatmap only: a list of arguments of
+#'                  \code{ComplexHeatmap::draw()}, e.g. `list(column_title =
+#'                  "Title")`. Default is NULL
+#'
+#' @param ... Further arguments of \code{\link{save_plot}} (`dpi`, `bg`,
+#'            `family`, and `width` / `height` for figures without a fixed
+#'            size)
+#'
+#' @details
+#' Without the legend: ggplots get `legend.position = "none"` (on every plot
+#' of a patchwork); heatmaps are drawn with `show_heatmap_legend = FALSE` and
+#' `show_annotation_legend = FALSE`. With the legend, the figure is drawn as
+#' it is, or, for a heatmap with `legends`, with those legends added on the
+#' right (`heatmap_legend_list` of \code{draw()}).
+#'
+#' @return The paths of the files written, invisibly
+#'
+#' @examples
+#' library(ggplot2)
+#' p <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+#'     geom_point() +
+#'     theme_bioToolkit() +
+#'     panel_size_theme(2, 2)
+#' save_figure_set(p, file.path(tempdir(), "mtcars"), formats = "pdf")
+#'
+#' \dontrun{
+#' ht <- ComplexHeatmap::Heatmap(
+#'     matrix(rnorm(60), 10),
+#'     name = "z",
+#'     width = grid::unit(1.5, "in"),
+#'     height = grid::unit(2, "in"),
+#'     show_heatmap_legend = FALSE
+#' )
+#' lgd <- ComplexHeatmap::Legend(
+#'     col_fun = circlize::colorRamp2(c(-2, 0, 2), c("blue", "white", "red")),
+#'     title = "z"
+#' )
+#' save_figure_set(ht, "figures/heatmap", legends = list(lgd), legend.file = TRUE)
+#' }
+#'
+#' @seealso \code{\link{save_plot}}, \code{\link{extract_legend}}
+#'
+#' @export
+#'
+save_figure_set <- function(plot,
+                            path,
+                            formats = c("pdf", "png"),
+                            legends = NULL,
+                            legend.file = FALSE,
+                            draw.args = NULL,
+                            ...) {
+    is_ch <- is_complex_heatmap(plot)
+    if (is_ch && methods::is(plot, "Legends")) {
+        stop("`plot` is a legend: save it with save_plot()", call. = FALSE)
+    }
+    if (!is_ch && !(is_ggplot(plot) || inherits(plot, "patchwork"))) {
+        stop("`plot` must be a ggplot, a patchwork or a ComplexHeatmap figure", call. = FALSE)
+    }
+    if (!is.null(legends) && !is_ch) {
+        stop("`legends` is for ComplexHeatmap figures; a ggplot's legend comes from the plot",
+             call. = FALSE)
+    }
+    if (legend.file && is_ch && is.null(legends)) {
+        stop("`legend.file = TRUE` for a heatmap needs `legends`", call. = FALSE)
+    }
+    if (legend.file && inherits(plot, "patchwork")) {
+        stop("`legend.file = TRUE` is not available for patchworks: save the legend of one of ",
+             "its plots with extract_legend() and save_plot()", call. = FALSE)
+    }
+    path <- sub("\\.[A-Za-z]+$", "", path)
+    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+
+    # The two versions (and the legend), as arguments of save_plot()
+    if (is_ch) {
+        hide <- list(show_heatmap_legend = FALSE, show_annotation_legend = FALSE)
+        args_none <- utils::modifyList(as.list(draw.args), hide)
+        args_legend <- if (is.null(legends)) {
+            draw.args
+        } else {
+            # Legends side by side in one row, 4 mm apart. draw() hides a
+            # legend list together with its own legends, so the show_*
+            # switches are left on here
+            packed <- pack_legends(legends)
+            utils::modifyList(as.list(draw.args), list(heatmap_legend_list = list(packed)))
+        }
+        figures <- list(
+            list(plot = plot, suffix = "", draw.args = args_none),
+            list(plot = plot, suffix = "_withLegend", draw.args = args_legend)
+        )
+        if (legend.file) figures <- c(figures, list(list(plot = packed, suffix = "_legend")))
+    } else {
+        hidden <- theme(legend.position = "none")
+        no_legend <- if (inherits(plot, "patchwork")) plot & hidden else plot + hidden
+        figures <- list(
+            list(plot = no_legend, suffix = ""),
+            list(plot = plot, suffix = "_withLegend")
+        )
+        if (legend.file) figures <- c(figures, list(list(plot = extract_legend(plot), suffix = "_legend")))
+    }
+
+    files <- character(0)
+    for (fig in figures) {
+        for (fmt in formats) {
+            f <- paste0(path, fig$suffix, ".", fmt)
+            save_plot(fig$plot, f, draw.args = fig$draw.args, ...)
+            files <- c(files, f)
+        }
+    }
+    invisible(files)
+}
+
+
+#' Pack ComplexHeatmap legends side by side in one row
+#'
+#' @param legends A list of Legend objects, or one
+#'
+#' @return Packed Legends
+#'
+#' @keywords internal
+pack_legends <- function(legends) {
+    check_installed("ComplexHeatmap", reason = "to pack legends")
+    if (methods::is(legends, "Legends")) legends <- list(legends)
+    ok <- vapply(legends, methods::is, logical(1), "Legends")
+    if (!is.list(legends) || !all(ok)) {
+        stop("`legends` must be a list of ComplexHeatmap::Legend() objects", call. = FALSE)
+    }
+    ComplexHeatmap::packLegend(list = legends, direction = "horizontal", gap = grid::unit(4, "mm"))
 }
 
 

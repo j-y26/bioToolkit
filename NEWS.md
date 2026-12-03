@@ -1,3 +1,19 @@
+# bioToolkit 1.5.0
+
+## Saving figures
+
+* `save_plot()` also saves ComplexHeatmap figures: a `Heatmap()`, an
+  `EnrichedHeatmap()`, several joined with `+`, or legends from `Legend()` /
+  `packLegend()`. The figure is drawn on the kind of device it is written
+  with, measured and written at that size (cairo, Arial, 1000 dpi,
+  transparent background, as ggplots). Arguments of `draw()` go in the new
+  `draw.args`.
+* New `save_figure_set()`: writes a figure without its legend
+  (`<path>.pdf` / `.png`) and with it (`<path>_withLegend.pdf` / `.png`), and
+  optionally the legend alone (`<path>_legend.pdf` / `.png`), for ggplots,
+  patchworks and ComplexHeatmap figures (with a list of `Legend()` objects
+  packed side by side).
+
 # bioToolkit 1.4.2
 
 ## Enrichment

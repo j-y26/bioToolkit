@@ -12,12 +12,15 @@ save_plot(
   dpi = 1000,
   bg = NULL,
   family = "Arial",
+  draw.args = NULL,
   ...
 )
 }
 \arguments{
-\item{plot}{A ggplot or patchwork object, or a legend from
-\code{\link{extract_legend}}}
+\item{plot}{A ggplot or patchwork object, a legend from
+\code{\link{extract_legend}}, or a ComplexHeatmap figure: a
+\code{Heatmap} (or \code{EnrichedHeatmap}), a
+\code{HeatmapList}, or \code{Legends}}
 
 \item{filename}{File to save to; the format is inferred from the extension
 (".pdf", ".png", ".svg", ".tiff", ...)}
@@ -39,7 +42,13 @@ If the font is not installed, the system substitutes one
 (e.g. Liberation Sans, which has Arial's widths, or the wider
 DejaVu Sans). NULL keeps the devices' default "sans"}
 
-\item{...}{Additional arguments passed to \code{\link[ggplot2]{ggsave}}}
+\item{draw.args}{A list of arguments of \code{ComplexHeatmap::draw()} for
+ComplexHeatmap figures, e.g. `list(column_title = "Title",
+ht_gap = grid::unit(0.1, "in"))`. Default is NULL. Not used
+for ggplots}
+
+\item{...}{Additional arguments passed to \code{\link[ggplot2]{ggsave}}
+(not used for ComplexHeatmap figures)}
 }
 \value{
 The width and height of the saved file in inches, invisibly
@@ -63,6 +72,17 @@ Saves a ggplot or patchwork to PDF (vector), PNG or any format
              A legend from \code{\link{extract_legend}} is saved on its own,
              sized to fit, with a small margin.
 
+             ComplexHeatmap figures (a \code{Heatmap}, an
+             \code{EnrichedHeatmap}, a list of them joined with `+`, or
+             legends made with \code{Legend()} / \code{packLegend()}) are
+             drawn with \code{ComplexHeatmap::draw()} on the kind of device
+             they are written with, measured, and written at that size,
+             titles, annotations and legends included. Their size is fixed
+             when the heatmap bodies have an absolute `width` and `height`
+             (e.g. \code{width = unit(2, "in")}); otherwise give `width`
+             and `height`. \code{draw()} paints a white background by
+             default; here it is `bg` (transparent unless given).
+
              Files are written with cairo when R has it
              (\code{capabilities("cairo")}): \code{\link[grDevices]{cairo_pdf}}
              for PDFs, and \code{\link[grDevices]{png}} (or \code{jpeg()},
@@ -80,8 +100,19 @@ p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() +
 f <- tempfile(fileext = ".pdf")
 save_plot(p, f)
 
+\dontrun{
+# ComplexHeatmap: fixed body size, so the file is sized to fit
+ht <- ComplexHeatmap::Heatmap(
+    matrix(rnorm(60), 10),
+    name = "z",
+    width = grid::unit(1.5, "in"),
+    height = grid::unit(2, "in")
+)
+save_plot(ht, "heatmap.pdf", draw.args = list(column_title = "Genes"))
+}
+
 }
 \seealso{
-\code{\link{panel_size_theme}}, \code{\link{export_source_data}},
-         \code{\link{extract_legend}}
+\code{\link{save_figure_set}}, \code{\link{panel_size_theme}},
+         \code{\link{export_source_data}}, \code{\link{extract_legend}}
 }

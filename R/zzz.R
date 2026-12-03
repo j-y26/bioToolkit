@@ -37,7 +37,7 @@ check_installed <- function(pkg,
       msg <- paste0(msg, " ", reason)
     }
     # Determine install command
-    bioc_pkgs <- c("edgeR", "GSEABase", "DOSE")
+    bioc_pkgs <- c("edgeR", "GSEABase", "DOSE", "ComplexHeatmap", "EnrichedHeatmap")
     if (pkg %in% bioc_pkgs) {
       msg <- paste0(
         msg,
