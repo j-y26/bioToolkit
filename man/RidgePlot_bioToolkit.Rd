@@ -88,8 +88,9 @@ group (or in level order)}
 
 \item{panel.width}{Length of the value axis in inches, default is 2.5}
 
-\item{legend.position}{Position of the group legend, default is "none"
-(the groups are named on the axis)}
+\item{legend.position}{Position of the group legend. If NULL (default),
+"right" with `group.labels = "legend"` and "none"
+with "axis"}
 
 \item{bg}{Background colour, default is "transparent"}
 }

@@ -22,7 +22,7 @@ plot_profile_heatmap(
   profile = TRUE,
   profile.height = 0.6,
   panel.width = NULL,
-  panel.height = 2.5,
+  panel.height = 3,
   raster.dpi = 1000
 )
 }
@@ -86,7 +86,7 @@ e.g. italic gene names: `gt_render(c("WT", "*Atrx* cKO"))`}
 0.9, or wider when the axis labels would overlap
 (e.g. scaled regions with short flanks)}
 
-\item{panel.height}{Height of the heatmaps in inches, default is 2.5}
+\item{panel.height}{Height of the heatmaps in inches, default is 3.0}
 
 \item{raster.dpi}{Resolution of the rasterized heatmap bodies, default is
 1000}

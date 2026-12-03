@@ -2,21 +2,22 @@
 % Please edit documentation in R/distribution_plots.R
 \name{cut_density}
 \alias{cut_density}
-\title{Cut a density (violin) at the top of the value axis}
+\title{Cut a density (violin) at the ends of the value axis}
 \usage{
-cut_density(d, top)
+cut_density(d, lims)
 }
 \arguments{
 \item{d}{Rows of one violin after the stat (`y` sorted or not, with
 `violinwidth`), in the orientation of `flip_data()`}
 
-\item{top}{Top of the axis, on the scale drawn}
+\item{lims}{Ends of the axis on the scale drawn, `c(lower, upper)`, NA
+for an open end}
 }
 \value{
-The rows up to `top`, closed by a row at `top` with the width
-        interpolated there
+The rows within `lims`, closed at each end that cuts the violin by
+        a row with the width interpolated there
 }
 \description{
-Cut a density (violin) at the top of the value axis
+Cut a density (violin) at the ends of the value axis
 }
 \keyword{internal}

@@ -189,7 +189,9 @@ VlnPlot_bioToolkit(pbmc, features = c("CD14", "LYZ"), group.by = "cell_type")
 ```
 
 Each feature has its own panel and axis; points are a random sample of at
-most `pt.n` cells per violin, rasterized.
+most `pt.n` cells per violin, rasterized, with one size for the whole plot
+chosen from the number of points per violin. The groups are named by a
+colour legend (one for the whole figure), not on the axis.
 
 ### Variants {.tabset .tabset-pills}
 
@@ -239,6 +241,20 @@ VlnPlot_bioToolkit(
     group.by = "cell_type",
     stack = TRUE,
     pt.n = 0
+)
+```
+
+#### `group.labels`
+
+`group.labels = "axis"` names the groups under their violins instead of in a
+legend:
+
+```{r vln-axis}
+VlnPlot_bioToolkit(
+    pbmc,
+    features = "CD14",
+    group.by = "cell_type",
+    group.labels = "axis"
 )
 ```
 

@@ -2,19 +2,21 @@
 % Please edit documentation in R/distribution_plots.R
 \name{value_coord}
 \alias{value_coord}
-\title{Coordinates of a violin or ridge panel, zoomed to `y.max`}
+\title{Coordinates of a violin or ridge panel, zoomed to the view}
 \usage{
-value_coord(flip, top, clip = "off")
+value_coord(flip, lims, clip = "off")
 }
 \arguments{
 \item{flip}{Whether the value axis is x}
 
-\item{top}{Top of the value axis, or NA}
+\item{lims}{Ends of the value axis, `c(lower, upper)`, NA for an open end}
+
+\item{clip}{Whether to clip the panel, default is "off"}
 }
 \value{
 A coord
 }
 \description{
-Coordinates of a violin or ridge panel, zoomed to `y.max`
+Coordinates of a violin or ridge panel, zoomed to the view
 }
 \keyword{internal}

@@ -16,9 +16,10 @@ violin_panel(
   adjust,
   layer_fun,
   seed,
-  annotate,
-  top = NA_real_,
-  split_side = if (flip) "right" else "top"
+  annotate = "none",
+  lims = c(NA_real_, NA_real_),
+  split_side = if (flip) "right" else "top",
+  hline = NULL
 )
 }
 \arguments{
@@ -35,13 +36,16 @@ violin_panel(
 
 \item{layer_fun}{Function rasterizing the point layer, or not}
 
-\item{annotate}{Whether to print the \% of cells above 0 per group}
+\item{annotate}{Text printed at the far end of each violin: "none", "pct"
+(\% of cells above 0) or "n" (number of values drawn)}
 
-\item{top}{Top of the value axis on the scale it is drawn on (log10 for a
-log axis), where violins and boxes are cut; NA for none}
+\item{lims}{Ends of the value axis on the scale they are drawn on (log10
+for a log axis), where violins and boxes are cut; NA for none}
 
 \item{split_side}{Side of the split.by block names: "top" / "bottom"
 (vertical violins) or "left" / "right" (horizontal)}
+
+\item{hline}{Values of reference lines across the violins, or NULL}
 }
 \value{
 A ggplot object (no scales for the value axis yet)

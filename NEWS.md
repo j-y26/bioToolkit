@@ -31,6 +31,30 @@
   deepTools `plotProfile`; groups of regions as panels, optional standard
   error band, fixed panel size and source data.
 
+## Distributions
+
+* New `plot_violin()`: violins of a numeric column of a long table, e.g. the
+  log2 fold changes of the genes of a few programs and of the background
+  genes, by cell type. `group.by` gives the violins compared and
+  `split.by` labelled blocks, as `VlnPlot_bioToolkit()`; box and points are
+  optional. `limits` zooms the view (default `c("q1", "q99")`, taken per
+  violin so that a small shifted group stays in view; densities and boxes
+  use all values), `hline` draws reference lines and `show.n` the number
+  of values per violin. The source data are the rows drawn.
+* `VlnPlot_bioToolkit()` names the groups in a colour legend by default
+  (new `group.labels = "legend"`; `"axis"` gives the former style, names
+  under the violins), with one legend for several features. Its default
+  `legend.position` is now NULL ("right" with the legend, "none" with
+  axis names).
+* `VlnPlot_bioToolkit()` chooses the point size by default (`pt.size =
+  NULL`): one size for the whole plot, from the largest number of points
+  in one violin (`min(1, max(0.1, 6 / sqrt(n)))`; 0.15 at the default
+  1500 points).
+* Stacked `VlnPlot_bioToolkit()` panels are set apart (0.1 in between rows,
+  0.2 in between columns), so that the tick labels of neighbouring panels
+  no longer overlap; stacked log axes get about 3 breaks, and stacked
+  columns (`flip = TRUE`) are 0.8 in wide by default.
+
 # bioToolkit 1.4.2
 
 ## Enrichment

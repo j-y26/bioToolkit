@@ -483,7 +483,7 @@ plot_variance_explained <- function(
         adjust = 1,
         layer_fun = identity,
         seed = 1,
-        annotate = FALSE
+        annotate = "none"
     ) +
         scale_y_continuous(labels = scales::label_percent(drop0trailing = TRUE), breaks = seq(0, 1, 0.25),
                            expand = expansion(mult = c(0.02, 0.02))) +

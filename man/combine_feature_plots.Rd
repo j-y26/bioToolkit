@@ -4,7 +4,7 @@
 \alias{combine_feature_plots}
 \title{Combine one plot per feature}
 \usage{
-combine_feature_plots(plots, ncol, stack, flip, bg)
+combine_feature_plots(plots, ncol, stack, flip, bg, collect = FALSE)
 }
 \arguments{
 \item{plots}{Named list of ggplot objects}
@@ -16,6 +16,9 @@ combine_feature_plots(plots, ncol, stack, flip, bg)
 \item{flip}{Whether groups are on the y-axis}
 
 \item{bg}{Background colour}
+
+\item{collect}{Whether to collect the legends (the same group legend in
+every plot is then shown once), default is FALSE}
 }
 \value{
 The plot itself for one feature, otherwise a patchwork

@@ -12,6 +12,7 @@ VlnPlot_bioToolkit(
   split.by.cols = NULL,
   split.by.side = c("opposite", "labels"),
   group.bar.width = 3.5,
+  group.labels = c("legend", "axis"),
   cells = NULL,
   assay = NULL,
   slot = "data",
@@ -24,7 +25,7 @@ VlnPlot_bioToolkit(
   box = TRUE,
   box.width = 0.2,
   pt.n = 1500,
-  pt.size = 0.16,
+  pt.size = NULL,
   alpha = 0.4,
   adjust = 1,
   cols = NULL,
@@ -37,7 +38,7 @@ VlnPlot_bioToolkit(
   raster = NULL,
   raster.dpi = 1000,
   seed = 42,
-  legend.position = "none",
+  legend.position = NULL,
   bg = "transparent"
 )
 }
@@ -71,6 +72,11 @@ opposite the group names: on top, or on the right with
 
 \item{group.bar.width}{Thickness of the `split.by` bars in points, default
 is 3.5}
+
+\item{group.labels}{How the groups are named: "legend" (default; a colour
+legend of `group.by`, no names or ticks on the group
+axis, which suits repeated blocks and long names) or
+"axis" (names on the group axis, no legend)}
 
 \item{cells}{Cells to use, as names or indices. If NULL (default), all}
 
@@ -118,7 +124,9 @@ default is 0.2}
 \item{pt.n}{Largest number of cells drawn as points per violin, picked at
 random (`seed`), default is 1500. 0 draws no points; Inf all}
 
-\item{pt.size}{Size of the points, default is 0.16}
+\item{pt.size}{Size of the points. If NULL (default), one size for every
+violin of the plot, from the largest number of points drawn
+in one violin (see Details)}
 
 \item{alpha}{Opacity of the points, default is 0.4}
 
@@ -141,7 +149,8 @@ inches, default is 0.35}
 \item{panel.width, panel.height}{Length of the value axis in inches: the
 panel height for vertical violins and the
 width for horizontal ones. If NULL
-(default), 1.6, or 0.5 when stacked}
+(default), 1.6; when stacked, 0.5 (rows)
+or 0.8 (columns, `flip = TRUE`)}
 
 \item{raster}{Whether to rasterize the points: NULL (default) does so
 above 2000 points; or TRUE / FALSE}
@@ -150,8 +159,9 @@ above 2000 points; or TRUE / FALSE}
 
 \item{seed}{Random seed of the sampled and jittered points, default is 42}
 
-\item{legend.position}{Position of the group legend, default is "none"
-(the groups are named on the axis)}
+\item{legend.position}{Position of the group legend. If NULL (default),
+"right" with `group.labels = "legend"` and "none"
+with "axis"}
 
 \item{bg}{Background colour, default is "transparent"}
 }
@@ -173,6 +183,16 @@ Cells without a value of `group.by` (or `split.by`) are left out, with a
 message. Group colours are taken from all levels of `group.by` in the
 whole object, so that they match an embedding of all cells.
 
+With `pt.size = NULL`, the point size is
+`min(1, max(0.1, 6 / sqrt(n)))`, n being the largest number of points
+drawn in one violin, so that the points cover about the same share of the
+jitter band of a violin whatever their number:
+
+\tabular{lllllll}{
+  points per violin \tab 25 \tab 50 \tab 100 \tab 500 \tab 1500 \tab 3600 or more \cr
+  size \tab 1 \tab 0.85 \tab 0.6 \tab 0.27 \tab 0.15 \tab 0.1
+}
+
 The source data (\code{\link{export_source_data}}) hold one row per cell
 and feature: `cell`, `group`, `split`, `feature`, `value`, whether the cell
 is `drawn` (`zeros`, `log`) and, for genes, the `assay` and `layer`.
@@ -183,9 +203,9 @@ is `drawn` (`zeros`, `log`) and, for genes, the `assay` and `layer`.
 VlnPlot_bioToolkit(obj[[]], c("nCount_RNA", "nFeature_RNA", "percent.mt"),
                    group.by = "sample", log = c("nCount_RNA", "nFeature_RNA"))
 
-# Genes per cell type, horizontal
+# Genes per cell type, horizontal, cell types named on the axis
 VlnPlot_bioToolkit(obj, c("Cdh5", "Col1a1"), group.by = "cell_type",
-                   assay = "SCT", flip = TRUE)
+                   assay = "SCT", flip = TRUE, group.labels = "axis")
 
 # Conditions compared within each cell type; \% above 0 for sparse genes
 VlnPlot_bioToolkit(obj, "Nppa", group.by = "condition",
@@ -199,6 +219,7 @@ save_plot(p, "violins.pdf")
 
 }
 \seealso{
-\code{\link{RidgePlot_bioToolkit}}, \code{\link{DotPlot_bioToolkit}},
+\code{\link{plot_violin}} for a table of values (e.g. genes),
+         \code{\link{RidgePlot_bioToolkit}}, \code{\link{DotPlot_bioToolkit}},
          \code{\link{save_plot}}, \code{\link{export_source_data}}
 }

@@ -193,12 +193,14 @@ reference:
 
 - title: "Differential expression: many comparisons"
   desc: >
-    DE across cell types, time points, treatments or assays.
+    DE across cell types, time points, treatments or assays; distributions
+    of fold changes of gene groups (e.g. programs vs background).
     Guide: [DE: many comparisons](../articles/de-multi.html).
   contents:
   - plot_multi_volcano
   - plot_de_dots
   - plot_fc_quadrant
+  - plot_violin
 
 - title: "Genomic signal: profiles around regions"
   desc: >

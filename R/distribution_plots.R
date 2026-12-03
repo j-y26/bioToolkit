@@ -42,6 +42,11 @@
 #' @param group.bar.width Thickness of the `split.by` bars in points, default
 #'                        is 3.5
 #'
+#' @param group.labels How the groups are named: "legend" (default; a colour
+#'                     legend of `group.by`, no names or ticks on the group
+#'                     axis, which suits repeated blocks and long names) or
+#'                     "axis" (names on the group axis, no legend)
+#'
 #' @param cells Cells to use, as names or indices. If NULL (default), all
 #'
 #' @param assay Assay to read genes from. If NULL (default), the default
@@ -88,7 +93,9 @@
 #' @param pt.n Largest number of cells drawn as points per violin, picked at
 #'             random (`seed`), default is 1500. 0 draws no points; Inf all
 #'
-#' @param pt.size Size of the points, default is 0.16
+#' @param pt.size Size of the points. If NULL (default), one size for every
+#'                violin of the plot, from the largest number of points drawn
+#'                in one violin (see Details)
 #'
 #' @param alpha Opacity of the points, default is 0.4
 #'
@@ -111,7 +118,8 @@
 #' @param panel.width,panel.height Length of the value axis in inches: the
 #'                                 panel height for vertical violins and the
 #'                                 width for horizontal ones. If NULL
-#'                                 (default), 1.6, or 0.5 when stacked
+#'                                 (default), 1.6; when stacked, 0.5 (rows)
+#'                                 or 0.8 (columns, `flip = TRUE`)
 #'
 #' @param raster Whether to rasterize the points: NULL (default) does so
 #'               above 2000 points; or TRUE / FALSE
@@ -120,8 +128,9 @@
 #'
 #' @param seed Random seed of the sampled and jittered points, default is 42
 #'
-#' @param legend.position Position of the group legend, default is "none"
-#'                        (the groups are named on the axis)
+#' @param legend.position Position of the group legend. If NULL (default),
+#'                        "right" with `group.labels = "legend"` and "none"
+#'                        with "axis"
 #'
 #' @param bg Background colour, default is "transparent"
 #'
@@ -129,6 +138,16 @@
 #' Cells without a value of `group.by` (or `split.by`) are left out, with a
 #' message. Group colours are taken from all levels of `group.by` in the
 #' whole object, so that they match an embedding of all cells.
+#'
+#' With `pt.size = NULL`, the point size is
+#' `min(1, max(0.1, 6 / sqrt(n)))`, n being the largest number of points
+#' drawn in one violin, so that the points cover about the same share of the
+#' jitter band of a violin whatever their number:
+#'
+#' \tabular{lllllll}{
+#'   points per violin \tab 25 \tab 50 \tab 100 \tab 500 \tab 1500 \tab 3600 or more \cr
+#'   size \tab 1 \tab 0.85 \tab 0.6 \tab 0.27 \tab 0.15 \tab 0.1
+#' }
 #'
 #' The source data (\code{\link{export_source_data}}) hold one row per cell
 #' and feature: `cell`, `group`, `split`, `feature`, `value`, whether the cell
@@ -142,9 +161,9 @@
 #' VlnPlot_bioToolkit(obj[[]], c("nCount_RNA", "nFeature_RNA", "percent.mt"),
 #'                    group.by = "sample", log = c("nCount_RNA", "nFeature_RNA"))
 #'
-#' # Genes per cell type, horizontal
+#' # Genes per cell type, horizontal, cell types named on the axis
 #' VlnPlot_bioToolkit(obj, c("Cdh5", "Col1a1"), group.by = "cell_type",
-#'                    assay = "SCT", flip = TRUE)
+#'                    assay = "SCT", flip = TRUE, group.labels = "axis")
 #'
 #' # Conditions compared within each cell type; % above 0 for sparse genes
 #' VlnPlot_bioToolkit(obj, "Nppa", group.by = "condition",
@@ -156,7 +175,8 @@
 #' save_plot(p, "violins.pdf")
 #' }
 #'
-#' @seealso \code{\link{RidgePlot_bioToolkit}}, \code{\link{DotPlot_bioToolkit}},
+#' @seealso \code{\link{plot_violin}} for a table of values (e.g. genes),
+#'          \code{\link{RidgePlot_bioToolkit}}, \code{\link{DotPlot_bioToolkit}},
 #'          \code{\link{save_plot}}, \code{\link{export_source_data}}
 #'
 #' @import ggplot2
@@ -170,6 +190,7 @@ VlnPlot_bioToolkit <- function(
     split.by.cols = NULL,
     split.by.side = c("opposite", "labels"),
     group.bar.width = 3.5,
+    group.labels = c("legend", "axis"),
     cells = NULL,
     assay = NULL,
     slot = "data",
@@ -182,7 +203,7 @@ VlnPlot_bioToolkit <- function(
     box = TRUE,
     box.width = 0.2,
     pt.n = 1500,
-    pt.size = 0.16,
+    pt.size = NULL,
     alpha = 0.4,
     adjust = 1,
     cols = NULL,
@@ -195,31 +216,324 @@ VlnPlot_bioToolkit <- function(
     raster = NULL,
     raster.dpi = 1000,
     seed = 42,
-    legend.position = "none",
+    legend.position = NULL,
     bg = "transparent"
 ) {
     zeros <- match.arg(zeros)
     split.by.side <- match.arg(split.by.side)
+    group.labels <- match.arg(group.labels)
+    dd <- distribution_data(object, features, group.by, split.by, cells, assay, slot, zeros, log)
+    features <- stats::setNames(dd$features, dd$features)
+    is_gene <- dd$is_gene
+
+    # Per feature: the view (y.max cuts the top only, on the data scale),
+    # the % of cells above 0 for sparse genes, the panel and axis titles
+    view <- lapply(features, function(f) {
+        v <- dd$long$value[dd$long$feature == f & dd$long$drawn]
+        c(NA_real_, value_limit(y.max, f, v))
+    })
+    annotate <- vapply(features, function(f) {
+        if (zeros == "annotate" && is_gene[[f]]) "pct" else "none"
+    }, character(1))
+    titles <- lapply(features, function(f) {
+        feature_title(f, italic.genes && is_gene[[f]], bold = !stack)
+    })
+    value_titles <- lapply(features, function(f) {
+        if (is_gene[[f]] && !stack) "Expression"
+    })
+
+    violin_figure(
+        dd = dd,
+        view = view,
+        annotate = annotate,
+        titles = titles,
+        value_titles = value_titles,
+        log = feature_flags(log, dd$features, "log"),
+        percent = feature_flags(percent, dd$features, "percent"),
+        hline = NULL,
+        split.by.cols = split.by.cols,
+        split.by.side = split.by.side,
+        group.bar.width = group.bar.width,
+        group.labels = group.labels,
+        flip = flip,
+        stack = stack,
+        box = box,
+        box.width = box.width,
+        pt.n = pt.n,
+        pt.size = pt.size,
+        alpha = alpha,
+        adjust = adjust,
+        cols = cols,
+        ncol = ncol,
+        cell.width = cell.width,
+        cell.height = cell.height,
+        panel.width = panel.width,
+        panel.height = panel.height,
+        raster = raster,
+        raster.dpi = raster.dpi,
+        seed = seed,
+        legend.position = legend.position,
+        bg = bg
+    )
+}
+
+
+#' @title Violin plot of values in a table
+#'
+#' @description Draws the distribution of one numeric column of a long table
+#'              in each group of rows as violins, with a box of the
+#'              inter-quartile range and median and the rows as points: for
+#'              example the log2 fold changes of the genes of a few programs
+#'              and of all other genes (background), in each cell type. The
+#'              table counterpart of \code{\link{VlnPlot_bioToolkit}} (same
+#'              violins, sizes and blocks); save it with
+#'              \code{\link{save_plot}}.
+#'
+#' @inheritParams VlnPlot_bioToolkit
+#'
+#' @param data A data frame with one row per value (e.g. one row per gene and
+#'             cell type)
+#'
+#' @param value Name of the numeric column to draw
+#'
+#' @param group.by Name of the column of the groups compared: one violin per
+#'                 group, filled with the group's colour. Levels are the
+#'                 factor levels, or sorted values otherwise
+#'
+#' @param split.by Name of the column of a higher-level grouping, drawn as
+#'                 labelled blocks of violins (e.g. `group.by = "program",
+#'                 split.by = "cell_type"`). Default is NULL
+#'
+#' @param limits Ends of the value axis (a zoom: see Details), as
+#'               `c(lower, upper)`. Each end is a number, a quantile such as
+#'               "q1" / "q99", or NA for the end of the data. Default is
+#'               `c("q1", "q99")`; NULL shows the full range
+#'
+#' @param hline Values of reference lines across the violins (vertical when
+#'              `flip = TRUE`), e.g. 0 for fold changes. Default is NULL
+#'
+#' @param show.n Whether to write the number of values of each violin at the
+#'               far end of the value axis, default is FALSE
+#'
+#' @param points Whether to draw the values as jittered points, default is
+#'               TRUE
+#'
+#' @param pt.n Largest number of values drawn as points per violin, picked at
+#'             random (`seed`), default is 1500. Inf draws all
+#'
+#' @param title Title of the plot, default is NULL
+#'
+#' @param value.title Title of the value axis. If NULL (default), the name of
+#'                    the `value` column
+#'
+#' @param legend.position Position of the group legend. If NULL (default),
+#'                        "right" with `group.labels = "legend"` and "none"
+#'                        with "axis"
+#'
+#' @details
+#' Rows without a value, or without a level of `group.by` (or `split.by`),
+#' are left out, with a message. Colours are given to all levels of
+#' `group.by`, so that they stay the same in plots of parts of the table.
+#'
+#' `limits` only sets the view: densities, boxes and medians are computed
+#' from all values, violins and boxes are cut at the ends of the axis, and
+#' points beyond them are not drawn. A quantile is taken of the values of
+#' each violin, and the axis spans the lowest lower quantile to the highest
+#' upper one: long tails of a large group (e.g. thousands of background
+#' genes) are cut without cutting the bulk of a small group whose values are
+#' all shifted.
+#'
+#' Point sizes with `pt.size = NULL` are as in
+#' \code{\link{VlnPlot_bioToolkit}}.
+#'
+#' The source data (\code{\link{export_source_data}}) are the rows of `data`
+#' that are drawn, with all their columns.
+#'
+#' @return A ggplot object
+#'
+#' @examples
+#' set.seed(1)
+#' de <- data.frame(
+#'     cell_type = rep(c("Cardiomyocyte", "Fibroblast"), each = 600),
+#'     gene_set = rep(rep(c("Background", "Program A", "Program B"), c(500, 50, 50)), 2),
+#'     log2FC = rnorm(1200, sd = 0.5)
+#' )
+#' de$log2FC[de$gene_set == "Program A"] <- de$log2FC[de$gene_set == "Program A"] + 1
+#' plot_violin(
+#'     de,
+#'     value = "log2FC",
+#'     group.by = "gene_set",
+#'     split.by = "cell_type",
+#'     hline = 0,
+#'     cols = c(Background = "grey80", `Program A` = "#d62728", `Program B` = "#1f77b4")
+#' )
+#'
+#' @seealso \code{\link{VlnPlot_bioToolkit}}, \code{\link{save_plot}},
+#'          \code{\link{export_source_data}}
+#'
+#' @import ggplot2
+#' @export
+#'
+plot_violin <- function(
+    data,
+    value,
+    group.by,
+    split.by = NULL,
+    split.by.cols = NULL,
+    split.by.side = c("opposite", "labels"),
+    group.bar.width = 3.5,
+    group.labels = c("legend", "axis"),
+    flip = FALSE,
+    limits = c("q1", "q99"),
+    hline = NULL,
+    show.n = FALSE,
+    box = TRUE,
+    box.width = 0.2,
+    points = TRUE,
+    pt.n = 1500,
+    pt.size = NULL,
+    alpha = 0.4,
+    adjust = 1,
+    cols = NULL,
+    title = NULL,
+    value.title = NULL,
+    cell.width = 0.35,
+    cell.height = 0.35,
+    panel.width = NULL,
+    panel.height = NULL,
+    raster = NULL,
+    raster.dpi = 1000,
+    seed = 42,
+    legend.position = NULL,
+    bg = "transparent"
+) {
+    split.by.side <- match.arg(split.by.side)
+    group.labels <- match.arg(group.labels)
+    if (!(is.logical(points) && length(points) == 1 && !is.na(points))) {
+        stop("`points` must be TRUE or FALSE", call. = FALSE)
+    }
+    if (!is.null(hline) && !is.numeric(hline)) stop("`hline` must be numbers", call. = FALSE)
+    dd <- table_distribution_data(data, value, group.by, split.by)
+    keep <- dd$keep
+    v <- dd$long$value
+    lims <- violin_limits(limits, v, dd$cells$unit)
+
+    p <- violin_figure(
+        dd = dd,
+        view = stats::setNames(list(lims), value),
+        annotate = stats::setNames(if (show.n) "n" else "none", value),
+        titles = stats::setNames(list(title), value),
+        value_titles = stats::setNames(list(if (is.null(value.title)) value else value.title), value),
+        log = stats::setNames(FALSE, value),
+        percent = stats::setNames(FALSE, value),
+        hline = hline,
+        split.by.cols = split.by.cols,
+        split.by.side = split.by.side,
+        group.bar.width = group.bar.width,
+        group.labels = group.labels,
+        flip = flip,
+        stack = FALSE,
+        box = box,
+        box.width = box.width,
+        pt.n = if (points) pt.n else 0,
+        pt.size = pt.size,
+        alpha = alpha,
+        adjust = adjust,
+        cols = cols,
+        ncol = NULL,
+        cell.width = cell.width,
+        cell.height = cell.height,
+        panel.width = panel.width,
+        panel.height = panel.height,
+        raster = raster,
+        raster.dpi = raster.dpi,
+        seed = seed,
+        legend.position = legend.position,
+        bg = bg
+    )
+    # Source data: the rows of the table drawn, as given
+    src <- data[keep, , drop = FALSE]
+    rownames(src) <- NULL
+    attr(p, "source_data") <- src
+    p
+}
+
+
+#' Violin plot of one or more features from their long table
+#'
+#' The panels shared by \code{\link{VlnPlot_bioToolkit}} and
+#' \code{\link{plot_violin}}: one per feature, then combined.
+#'
+#' @param dd Values in long form, as \code{distribution_data()} returns
+#'
+#' @param view List named by feature of the ends of the value axis,
+#'             `c(lower, upper)` on the data scale (NA for the data's end)
+#'
+#' @param annotate Character vector named by feature: "none", "pct" (\% of
+#'                 cells above 0) or "n" (number of values), per violin
+#'
+#' @param titles,value_titles Lists named by feature of the panel and value
+#'                            axis titles (NULL for none)
+#'
+#' @param log,percent Logical vectors named by feature
+#'
+#' @param hline Values of reference lines, or NULL
+#'
+#' @param split.by.cols,split.by.side,group.bar.width,group.labels,flip,stack,box,box.width,pt.n,pt.size,alpha,adjust,cols,ncol,cell.width,cell.height,panel.width,panel.height,raster,raster.dpi,seed,legend.position,bg
+#'        As in \code{\link{VlnPlot_bioToolkit}}
+#'
+#' @return A ggplot object for one feature, otherwise a patchwork
+#'
+#' @keywords internal
+violin_figure <- function(dd,
+                          view,
+                          annotate,
+                          titles,
+                          value_titles,
+                          log,
+                          percent,
+                          hline,
+                          split.by.cols,
+                          split.by.side,
+                          group.bar.width,
+                          group.labels,
+                          flip,
+                          stack,
+                          box,
+                          box.width,
+                          pt.n,
+                          pt.size,
+                          alpha,
+                          adjust,
+                          cols,
+                          ncol,
+                          cell.width,
+                          cell.height,
+                          panel.width,
+                          panel.height,
+                          raster,
+                          raster.dpi,
+                          seed,
+                          legend.position,
+                          bg) {
     check_bar_width(group.bar.width)
     if (!(is.numeric(pt.n) && length(pt.n) == 1 && pt.n >= 0)) {
         stop("`pt.n` must be a single number >= 0", call. = FALSE)
     }
-    dd <- distribution_data(object, features, group.by, split.by, cells, assay, slot, zeros, log)
+    if (!is.null(pt.size) && !(is.numeric(pt.size) && length(pt.size) == 1 && pt.size > 0)) {
+        stop("`pt.size` must be NULL or a single positive number", call. = FALSE)
+    }
     features <- dd$features
-    log <- feature_flags(log, features, "log")
-    percent <- feature_flags(percent, features, "percent")
     group_cols <- group_colours(cols, dd$group_levels)$cols
     sz <- theme_sizes()
-    # Default length of the value axis (inches)
-    value_len <- if (stack) 0.5 else 1.6
+    # Groups named by a colour legend, or on the group axis
+    in_legend <- group.labels == "legend"
+    if (is.null(legend.position)) legend.position <- if (in_legend) "right" else "none"
+    # Default length of the value axis (inches). Stacked rows are short;
+    # stacked columns (flip) are wider, their tick labels being horizontal
+    value_len <- if (!stack) 1.6 else if (flip) 0.8 else 0.5
     if (!flip && is.null(panel.height)) panel.height <- value_len
     if (flip && is.null(panel.width)) panel.width <- value_len
-
-    # Points: at most pt.n cells per violin (group, and split), the same cells
-    # for every feature
-    pts_cells <- if (pt.n > 0) sample_per_unit(dd$cells, pt.n, seed) else character(0)
-    n_points <- length(pts_cells) * length(features)
-    layer_fun <- points_layer_fun(raster, n_points, 2000, raster.dpi)
     # Side of the split.by blocks (bars and names): opposite the group names
     # (top, or right when flipped) by default
     split_side <- if (!flip) {
@@ -231,15 +545,35 @@ VlnPlot_bioToolkit <- function(
         group_bar_colours(split.by.cols, levels(droplevels(as.factor(dd$long$split))), "split.by.cols")
     }
 
+    # Points: at most pt.n cells (rows) per violin (group, and split), the
+    # same ones for every feature; those beyond the view are not drawn
+    pts_cells <- if (pt.n > 0) sample_per_unit(dd$cells, pt.n, seed) else character(0)
+    parts <- lapply(stats::setNames(features, features), function(f) {
+        d <- dd$long[dd$long$feature == f, , drop = FALSE]
+        lims <- view[[f]]
+        pts <- d[d$drawn & d$cell %in% pts_cells, , drop = FALSE]
+        pts <- pts[in_view(pts$value, lims), , drop = FALSE]
+        list(d = d, pts = pts, lims = lims)
+    })
+    n_points <- sum(vapply(parts, function(x) nrow(x$pts), integer(1)))
+    layer_fun <- points_layer_fun(raster, n_points, 2000, raster.dpi)
+    # One point size for the whole plot, from its fullest violin
+    if (is.null(pt.size)) {
+        per_violin <- unlist(lapply(parts, function(x) {
+            as.vector(table(paste(x$pts$group, x$pts$split)))
+        }))
+        pt.size <- auto_point_size(max(c(0, per_violin)))
+    }
+
     plots <- lapply(seq_along(features), function(i) {
         f <- features[i]
-        d <- dd$long[dd$long$feature == f, , drop = FALSE]
+        d <- parts[[f]]$d
+        lims <- parts[[f]]$lims
         first <- i == 1
         last <- i == length(features)
-        # Top of the value axis (y.max), on the scale it is drawn on
-        top <- value_limit(y.max, f, d$value[d$drawn])
-        pts <- d[d$drawn & d$cell %in% pts_cells, , drop = FALSE]
-        if (!is.na(top)) pts <- pts[pts$value <= top, , drop = FALSE]
+        # Ends of the value axis, on the scale they are drawn on
+        lims_drawn <- if (log[[f]]) log10(lims) else lims
+        labelled <- annotate[[f]] != "none"
         # Stacked panels show the split.by blocks once, on the panel at their
         # side (the first or last); the others have no block names (each
         # side's element is set, so each is blanked)
@@ -252,7 +586,7 @@ VlnPlot_bioToolkit <- function(
         )
         p <- violin_panel(
             d = d,
-            pts = pts,
+            pts = parts[[f]]$pts,
             group_cols = group_cols,
             flip = flip,
             box = box,
@@ -262,41 +596,75 @@ VlnPlot_bioToolkit <- function(
             adjust = adjust,
             layer_fun = layer_fun,
             seed = seed,
-            annotate = zeros == "annotate" && dd$is_gene[[f]],
-            top = if (is.na(top)) NA_real_ else if (log[[f]]) log10(top) else top,
-            split_side = split_side
+            annotate = annotate[[f]],
+            lims = lims_drawn,
+            split_side = split_side,
+            hline = hline
         )
-        title <- feature_title(f, italic.genes && dd$is_gene[[f]], bold = !stack)
         p <- p +
-            value_scale(if (flip) "x" else "y", log[[f]], percent[[f]], n.breaks = if (stack) 3 else 5,
-                        far = if (zeros == "annotate" && dd$is_gene[[f]]) 0.2 else 0.05) +
-            value_coord(flip, top) +
+            value_scale(
+                if (flip) "x" else "y",
+                log[[f]],
+                percent[[f]],
+                n.breaks = if (stack) 3 else 5,
+                far = if (labelled) 0.2 else 0.05
+            ) +
+            value_coord(flip, lims_drawn) +
             group_axis_theme(flip, sz, group.bar.width) +
-            theme(legend.position = legend.position)
-        p <- p + distribution_size_theme(d, flip, cell.width, cell.height, panel.width, panel.height) +
+            # Legend keys as in plot_composition_bars(): small squares, apart
+            theme(
+                legend.position = legend.position,
+                legend.key.size = unit(0.4, "cm"),
+                legend.key.spacing.y = unit(0.08, "cm")
+            )
+        # Groups in the legend: no names nor ticks on the group axis
+        if (in_legend) {
+            p <- p + if (flip) {
+                theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+            } else {
+                theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+            }
+        }
+        p <- p +
+            distribution_size_theme(d, flip, cell.width, cell.height, panel.width, panel.height) +
             block_label_theme(d, flip, cell.width, sz, split_side, group.bar.width)
         if (!is.null(d$split) && show_split) {
-            p <- p + split_bar_layer(d, flip, split_side, split_cols, group.bar.width, sz)
+            p <- p + split_bar_layer(d, flip, split_side, split_cols, group.bar.width, sz,
+                                     labels = !in_legend)
         }
-        # Margins: none between stacked panels (they touch), the theme's
-        # otherwise; more on the left when the first group label is long
-        margins <- if (stack) c(1, 2, 1, 2) else rep(0.2 * 72 / 2.54, 4)
-        if (!flip) margins <- label_overflow_margin(levels(droplevels(d$group))[1], cell.width, sz, margins)
+        # Margins: a small gap between stacked panels, the theme's
+        # otherwise; more on the left when the first group name is long
+        margins <- if (stack) {
+            # A gap between stacked panels, half on each side, so that the
+            # end tick labels of neighbouring panels (which reach past their
+            # panel's edge) do not run into each other: 0.1 in between rows,
+            # 0.2 in between columns, whose labels are horizontal (wider)
+            half_gap <- (if (flip) 0.2 else 0.1) * 72 / 2
+            if (flip) c(1, half_gap, 1, half_gap) else c(half_gap, 2, half_gap, 2)
+        } else {
+            rep(0.2 * 72 / 2.54, 4)
+        }
+        if (!flip && !in_legend) {
+            margins <- label_overflow_margin(levels(droplevels(d$group))[1], cell.width, sz, margins)
+        }
         p <- p + theme(plot.margin = margin(margins[1], margins[2], margins[3], margins[4], unit = "pt"))
-        value_title <- if (dd$is_gene[[f]] && !stack) "Expression" else NULL
+        title <- titles[[f]]
+        value_title <- value_titles[[f]]
         if (!stack) {
             p <- p + labs(title = title, x = if (flip) value_title else NULL, y = if (flip) NULL else value_title)
         } else if (!flip) {
             # Rows of features: the name to the left, set horizontally; group
             # names under the last row, block names above the first
-            p <- p + labs(x = NULL, y = title) +
+            p <- p +
+                labs(x = NULL, y = title) +
                 theme(axis.title.y = element_text(angle = 0, vjust = 0.5, hjust = 1, size = sz$base))
             if (!last) p <- p + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
             if (!show_split) p <- p + no_strip_text
         } else {
             # Columns of features: the name above, set upright; group names
             # left of the first column, block names left of it too
-            p <- p + labs(x = NULL, y = NULL, title = title) +
+            p <- p +
+                labs(x = NULL, y = NULL, title = title) +
                 theme(plot.title = element_text(angle = 90, hjust = 0, vjust = 0.5, size = sz$base,
                                                 face = "plain"))
             if (!first) p <- p + theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
@@ -307,7 +675,7 @@ VlnPlot_bioToolkit <- function(
         p
     })
     names(plots) <- features
-    combine_feature_plots(plots, ncol, stack, flip, bg)
+    combine_feature_plots(plots, ncol, stack, flip, bg, collect = legend.position != "none")
 }
 
 
@@ -416,7 +784,7 @@ RidgePlot_bioToolkit <- function(
             value_scale("x", log[[f]], percent[[f]], n.breaks = 5, far = if (annotate) 0.15 else 0.05) +
             scale_y_continuous(breaks = seq_len(n), labels = rows$labels, limits = c(1 - low, n + high),
                                expand = expansion(0)) +
-            value_coord(TRUE, x_top) +
+            value_coord(TRUE, c(NA_real_, x_top)) +
             theme_bioToolkit("axis", bg = bg) +
             panel_size_theme(panel.width, (n - 1 + low + high) * cell.height) +
             labs(title = feature_title(f, italic.genes && dd$is_gene[[f]], bold = TRUE), x = NULL, y = NULL) +
@@ -512,6 +880,140 @@ distribution_data <- function(object,
 }
 
 
+#' Values of a table column with their groups, in long form
+#'
+#' The table counterpart of \code{distribution_data()}, for
+#' \code{\link{plot_violin}}: one "feature" (the `value` column), rows in
+#' place of cells.
+#'
+#' @param data A data frame
+#'
+#' @param value,group.by,split.by As in \code{\link{plot_violin}}
+#'
+#' @return As \code{distribution_data()}, plus `keep` (rows of `data` drawn)
+#'
+#' @keywords internal
+table_distribution_data <- function(data,
+                                    value,
+                                    group.by,
+                                    split.by) {
+    if (!is.data.frame(data)) stop("`data` must be a data frame", call. = FALSE)
+    # Each argument names one column (split.by may be NULL)
+    args <- list(value = value, group.by = group.by, split.by = split.by)
+    for (arg in names(args)) {
+        col <- args[[arg]]
+        if (is.null(col) && arg == "split.by") next
+        if (!(is.character(col) && length(col) == 1 && col %in% colnames(data))) {
+            stop("`", arg, "` must name a column of `data`", call. = FALSE)
+        }
+    }
+    v <- data[[value]]
+    if (!is.numeric(v)) stop("Column '", value, "' must be numeric", call. = FALSE)
+    as_group <- function(x) if (is.factor(x)) x else factor(x)
+    # All levels of group.by, for the colours
+    group_all <- as_group(data[[group.by]])
+    split <- if (!is.null(split.by)) as_group(data[[split.by]])
+    keep <- is.finite(v) & !is.na(group_all) & (if (is.null(split)) TRUE else !is.na(split))
+    if (!all(keep)) {
+        message(sum(!keep), " row(s) without a value of '",
+                paste(c(value, group.by, split.by), collapse = "', '"), "' are left out")
+    }
+    if (!any(keep)) stop("No rows to plot", call. = FALSE)
+    group <- droplevels(group_all[keep])
+    if (!is.null(split)) split <- droplevels(split[keep])
+    # Rows are identified by their index, in place of cell names
+    ids <- as.character(which(keep))
+    long <- data.frame(
+        cell = ids,
+        group = group,
+        split = if (is.null(split)) NA else split,
+        feature = value,
+        value = v[keep],
+        drawn = TRUE,
+        stringsAsFactors = FALSE
+    )
+    if (is.null(split)) long$split <- NULL
+    unit <- if (is.null(split)) group else interaction(split, group, drop = TRUE, lex.order = TRUE)
+    list(
+        long = long,
+        features = value,
+        is_gene = stats::setNames(FALSE, value),
+        assay = NULL,
+        cells = data.frame(cell = ids, unit = unit, stringsAsFactors = FALSE),
+        group_levels = group_all,
+        keep = keep
+    )
+}
+
+
+#' Ends of the value axis of plot_violin()
+#'
+#' A quantile is taken of each violin's values: the axis spans the lowest
+#' lower quantile to the highest upper one, so that every violin keeps its
+#' bulk in view.
+#'
+#' @param limits NULL, or `c(lower, upper)`: numbers, quantiles ("q1") or NA
+#'
+#' @param v Values
+#'
+#' @param unit Violin of each value (a factor)
+#'
+#' @return `c(lower, upper)`, NA for an open end
+#'
+#' @keywords internal
+violin_limits <- function(limits,
+                          v,
+                          unit) {
+    if (is.null(limits)) return(c(NA_real_, NA_real_))
+    if (length(limits) != 2) stop("`limits` must be NULL or c(lower, upper)", call. = FALSE)
+    by_violin <- split(v, unit, drop = TRUE)
+    ends <- vapply(1:2, function(i) {
+        lim <- limits[[i]]
+        # Numbers in a character vector, e.g. c(-2, "q99")
+        if (is.character(lim) && !is.na(num <- suppressWarnings(as.numeric(lim)))) lim <- num
+        if (length(lim) != 1 || is.na(lim)) return(NA_real_)
+        if (is.numeric(lim)) return(as.numeric(lim))
+        q <- vapply(by_violin, function(x) cutoff_value(lim, x, function(x) NA_real_), numeric(1))
+        if (i == 1) min(q, na.rm = TRUE) else max(q, na.rm = TRUE)
+    }, numeric(1))
+    if (all(!is.na(ends)) && ends[1] >= ends[2]) {
+        stop("The lower end of `limits` must be below the upper one", call. = FALSE)
+    }
+    ends
+}
+
+
+#' Whether values are within the ends of the value axis
+#'
+#' @param v Values
+#'
+#' @param lims `c(lower, upper)`, NA for an open end
+#'
+#' @return A logical vector
+#'
+#' @keywords internal
+in_view <- function(v,
+                    lims) {
+    (is.na(lims[1]) | v >= lims[1]) & (is.na(lims[2]) | v <= lims[2])
+}
+
+
+#' Point size of a violin plot from its number of points
+#'
+#' `min(1, max(0.1, 6 / sqrt(n)))`: the points cover about the same share of
+#' a violin's jitter band whatever their number (0.6 at 100, 0.15 at 1500).
+#'
+#' @param n Largest number of points drawn in one violin
+#'
+#' @return A point size
+#'
+#' @keywords internal
+auto_point_size <- function(n) {
+    if (n <= 0) return(1)
+    min(1, max(0.1, 6 / sqrt(n)))
+}
+
+
 #' Resolve a per-feature switch given as TRUE / FALSE or feature names
 #'
 #' @param x TRUE, FALSE, or names of features
@@ -593,13 +1095,16 @@ feature_title <- function(f,
 #'
 #' @param layer_fun Function rasterizing the point layer, or not
 #'
-#' @param annotate Whether to print the \% of cells above 0 per group
+#' @param annotate Text printed at the far end of each violin: "none", "pct"
+#'                 (\% of cells above 0) or "n" (number of values drawn)
 #'
-#' @param top Top of the value axis on the scale it is drawn on (log10 for a
-#'            log axis), where violins and boxes are cut; NA for none
+#' @param lims Ends of the value axis on the scale they are drawn on (log10
+#'             for a log axis), where violins and boxes are cut; NA for none
 #'
 #' @param split_side Side of the split.by block names: "top" / "bottom"
 #'                   (vertical violins) or "left" / "right" (horizontal)
+#'
+#' @param hline Values of reference lines across the violins, or NULL
 #'
 #' @return A ggplot object (no scales for the value axis yet)
 #'
@@ -615,9 +1120,10 @@ violin_panel <- function(d,
                          adjust,
                          layer_fun,
                          seed,
-                         annotate,
-                         top = NA_real_,
-                         split_side = if (flip) "right" else "top") {
+                         annotate = "none",
+                         lims = c(NA_real_, NA_real_),
+                         split_side = if (flip) "right" else "top",
+                         hline = NULL) {
     lw <- pt_to_linewidth(theme_sizes()$line)
     # Horizontal violins list the first group at the top
     group_lv <- levels(droplevels(d$group))
@@ -636,7 +1142,7 @@ violin_panel <- function(d,
     # A density needs two cells: groups with fewer get their box and points
     # only
     n_drawn <- stats::ave(seq_len(nrow(dv)), dv$group, if (is.null(dv$split)) 1 else dv$split, FUN = length)
-    # Violins (and boxes) are cut at `top` by their geoms, the panel being
+    # Violins (and boxes) are cut at `lims` by their geoms, the panel being
     # unclipped
     violins <- geom_violin(
         aes(fill = .data$group),
@@ -649,11 +1155,33 @@ violin_panel <- function(d,
         adjust = adjust,
         orientation = if (flip) "y" else "x"
     )
-    violins$geom <- GeomViolinTop
-    violins$geom_params$top <- top
+    violins$geom <- GeomViolinCut
+    violins$geom_params$lims <- lims
     p <- ggplot(dv, map) +
-        geom_blank(data = blank) +
-        violins
+        geom_blank(data = blank)
+    # Reference lines (e.g. 0 for fold changes) beneath the violins: grey
+    # dashed, as a mark rather than data
+    if (!is.null(hline)) {
+        ref <- data.frame(at = hline)
+        p <- p + if (flip) {
+            geom_vline(
+                aes(xintercept = .data$at),
+                data = ref,
+                colour = "grey50",
+                linetype = "dashed",
+                linewidth = lw
+            )
+        } else {
+            geom_hline(
+                aes(yintercept = .data$at),
+                data = ref,
+                colour = "grey50",
+                linetype = "dashed",
+                linewidth = lw
+            )
+        }
+    }
+    p <- p + violins
     if (nrow(pts) > 0) {
         jitter <- if (flip) {
             position_jitter(width = 0, height = 0.13, seed = seed)
@@ -674,25 +1202,41 @@ violin_panel <- function(d,
             coef = 0,
             orientation = if (flip) "y" else "x"
         )
-        boxes$geom <- GeomBoxplotTop
-        boxes$geom_params$top <- top
+        boxes$geom <- GeomBoxplotCut
+        boxes$geom_params$lims <- lims
         p <- p + boxes
     }
-    if (annotate) {
+    if (annotate != "none") {
         keys <- c("group", if (!is.null(d$split)) "split")
-        pct <- stats::aggregate(list(pct = d$value > 0 & !is.na(d$value)), d[keys], mean)
-        pct <- fix(pct)
-        pct$label <- pct_label(pct$pct)
+        lab <- if (annotate == "pct") {
+            # Share of the cells above 0, of all cells (drawn or not)
+            out <- stats::aggregate(list(x = d$value > 0 & !is.na(d$value)), d[keys], mean)
+            out$label <- pct_label(out$x)
+            out
+        } else {
+            # Number of values drawn, also those beyond the view
+            out <- stats::aggregate(list(x = d$drawn), d[keys], sum)
+            out$label <- scales::label_comma()(out$x)
+            out
+        }
+        lab <- fix(lab)
         text_size <- pt_to_size(theme_sizes()$small * 0.85)
         p <- p + if (flip) {
-            geom_text(data = pct, aes(x = Inf, y = .data$group, label = .data$label), inherit.aes = FALSE,
+            geom_text(data = lab, aes(x = Inf, y = .data$group, label = .data$label), inherit.aes = FALSE,
                       hjust = 1.1, size = text_size, colour = "black")
         } else {
-            geom_text(data = pct, aes(x = .data$group, y = Inf, label = .data$label), inherit.aes = FALSE,
+            geom_text(data = lab, aes(x = .data$group, y = Inf, label = .data$label), inherit.aes = FALSE,
                       vjust = 1.3, size = text_size, colour = "black")
         }
     }
-    p <- p + scale_fill_manual(values = group_cols, drop = TRUE, guide = guide_legend(reverse = flip))
+    # Every group of the panel in the legend, in their order (first at the
+    # top) even when horizontal violins reverse them, and even one with no
+    # violin drawn; no legend title (the groups name themselves)
+    p <- p + scale_fill_manual(
+        name = NULL,
+        values = group_cols,
+        limits = group_lv
+    )
     if (!is.null(d$split)) {
         # Block names on top / right by default; at the bottom / left on the
         # side of the group names
@@ -821,7 +1365,12 @@ value_scale <- function(axis,
         if (log) scale_y_log10 else scale_y_continuous
     }
     expand <- expansion(mult = c(0.05, far))
-    if (log) fun(labels = labels, expand = expand) else fun(labels = labels, n.breaks = n.breaks, expand = expand)
+    # Log axes: about n.breaks powers of 10 (5 is ggplot2's default)
+    if (log) {
+        fun(labels = labels, breaks = scales::breaks_log(n = n.breaks), expand = expand)
+    } else {
+        fun(labels = labels, n.breaks = n.breaks, expand = expand)
+    }
 }
 
 
@@ -851,80 +1400,99 @@ value_limit <- function(y.max,
 }
 
 
-#' Coordinates of a violin or ridge panel, zoomed to `y.max`
+#' Coordinates of a violin or ridge panel, zoomed to the view
 #'
 #' @param flip Whether the value axis is x
 #'
-#' @param top Top of the value axis, or NA
+#' @param lims Ends of the value axis, `c(lower, upper)`, NA for an open end
+#'
+#' @param clip Whether to clip the panel, default is "off"
 #'
 #' @return A coord
 #'
 #' @keywords internal
 value_coord <- function(flip,
-                        top,
+                        lims,
                         clip = "off") {
-    lim <- if (is.na(top)) NULL else c(NA, top)
+    lim <- if (all(is.na(lims))) NULL else lims
     if (flip) coord_cartesian(xlim = lim, clip = clip) else coord_cartesian(ylim = lim, clip = clip)
 }
 
 
-#' Cut a density (violin) at the top of the value axis
+#' Cut a density (violin) at the ends of the value axis
 #'
 #' @param d Rows of one violin after the stat (`y` sorted or not, with
 #'          `violinwidth`), in the orientation of `flip_data()`
 #'
-#' @param top Top of the axis, on the scale drawn
+#' @param lims Ends of the axis on the scale drawn, `c(lower, upper)`, NA
+#'             for an open end
 #'
-#' @return The rows up to `top`, closed by a row at `top` with the width
-#'         interpolated there
+#' @return The rows within `lims`, closed at each end that cuts the violin by
+#'         a row with the width interpolated there
 #'
 #' @keywords internal
 cut_density <- function(d,
-                        top) {
+                        lims) {
     d <- d[order(d$y), , drop = FALSE]
-    keep <- d$y <= top
+    keep <- in_view(d$y, lims)
     if (all(keep)) return(d)
     if (!any(keep)) return(d[0, , drop = FALSE])
-    edge <- d[max(which(keep)), , drop = FALSE]
-    edge$violinwidth <- stats::approx(d$y, d$violinwidth, xout = top, ties = mean)$y
-    edge$y <- top
-    rbind(d[keep, , drop = FALSE], edge)
+    out <- d[keep, , drop = FALSE]
+    # A row at an end, with the violin's width there
+    edge <- function(row, at) {
+        row$violinwidth <- stats::approx(d$y, d$violinwidth, xout = at, ties = mean)$y
+        row$y <- at
+        row
+    }
+    if (!is.na(lims[1]) && d$y[1] < lims[1]) {
+        out <- rbind(edge(out[1, , drop = FALSE], lims[1]), out)
+    }
+    if (!is.na(lims[2]) && d$y[nrow(d)] > lims[2]) {
+        out <- rbind(out, edge(out[nrow(out), , drop = FALSE], lims[2]))
+    }
+    out
 }
 
 
-# Violins and boxes cut at the top of the value axis (`top`, on the scale
-# drawn; NA for none). The panels of a violin plot are not clipped (the
-# split.by bars sit outside them), so without this a violin taller than a
-# lowered `y.max` would run past the axis
-GeomViolinTop <- ggproto("GeomViolinTop", GeomViolin,
-    extra_params = c(GeomViolin$extra_params, "top"),
+# Violins and boxes cut at the ends of the value axis (`lims`, on the scale
+# drawn; NA for an open end). The panels of a violin plot are not clipped
+# (the split.by bars sit outside them), so without this a violin longer than
+# the view would run past the axis
+GeomViolinCut <- ggproto("GeomViolinCut", GeomViolin,
+    extra_params = c(GeomViolin$extra_params, "lims"),
     setup_data = function(data, params) {
         data <- GeomViolin$setup_data(data, params)
-        top <- params$top
-        if (is.null(top) || is.na(top) || nrow(data) == 0) return(data)
+        lims <- params$lims
+        if (is.null(lims) || all(is.na(lims)) || nrow(data) == 0) return(data)
         flipped <- isTRUE(data$flipped_aes[1])
         data <- flip_data(data, flipped)
         # One violin per group and panel (group ids repeat across facets)
         parts <- split(data, list(data$PANEL, data$group), drop = TRUE)
-        data <- do.call(rbind, lapply(parts, cut_density, top = top))
+        data <- do.call(rbind, lapply(parts, cut_density, lims = lims))
         rownames(data) <- NULL
         flip_data(data, flipped)
     }
 )
 
-GeomBoxplotTop <- ggproto("GeomBoxplotTop", GeomBoxplot,
-    extra_params = c(GeomBoxplot$extra_params, "top"),
+GeomBoxplotCut <- ggproto("GeomBoxplotCut", GeomBoxplot,
+    extra_params = c(GeomBoxplot$extra_params, "lims"),
     setup_data = function(data, params) {
         data <- GeomBoxplot$setup_data(data, params)
-        top <- params$top
-        if (is.null(top) || is.na(top) || nrow(data) == 0) return(data)
+        lims <- params$lims
+        if (is.null(lims) || all(is.na(lims)) || nrow(data) == 0) return(data)
         flipped <- isTRUE(data$flipped_aes[1])
         data <- flip_data(data, flipped)
-        # A box (or part of it) above the top is cut there; one wholly above
+        # A box (or part of it) beyond an end is cut there; one wholly beyond
         # it is not drawn
-        data <- data[data$lower <= top, , drop = FALSE]
-        for (v in intersect(c("ymin", "lower", "middle", "upper", "ymax", "ymax_final"), names(data))) {
-            data[[v]] <- pmin(data[[v]], top)
+        ends <- c("ymin", "lower", "middle", "upper", "ymax", "ymin_final", "ymax_final")
+        ends <- intersect(ends, names(data))
+        if (!is.na(lims[2])) {
+            data <- data[data$lower <= lims[2], , drop = FALSE]
+            for (v in ends) data[[v]] <- pmin(data[[v]], lims[2])
+        }
+        if (!is.na(lims[1])) {
+            data <- data[data$upper >= lims[1], , drop = FALSE]
+            for (v in ends) data[[v]] <- pmax(data[[v]], lims[1])
         }
         flip_data(data, flipped)
     }
@@ -982,6 +1550,9 @@ group_axis_theme <- function(flip,
 #'
 #' @param sz Sizes from \code{theme_sizes()}
 #'
+#' @param labels Whether the groups are named on the group axis (bars on
+#'               their side go beyond the names), default is TRUE
+#'
 #' @return A ggplot2 layer
 #'
 #' @keywords internal
@@ -990,7 +1561,8 @@ split_bar_layer <- function(d,
                             side,
                             cols,
                             width,
-                            sz) {
+                            sz,
+                            labels = TRUE) {
     d$split <- droplevels(as.factor(d$split))
     blocks <- levels(d$split)
     group_lv <- levels(droplevels(d$group))
@@ -1011,13 +1583,14 @@ split_bar_layer <- function(d,
         bars$xend <- last
     }
     gap <- grid::unit(GROUP_BAR_GAP, "pt")
-    # On the side of the group names, beyond the ticks and the names
-    offset <- if (side %in% c("top", "right")) {
+    # On the side of the group names, beyond the ticks and the names (none
+    # when the groups are in a legend)
+    offset <- if (side %in% c("top", "right") || !labels) {
         gap
     } else {
-        labels <- unique(as.character(d$group))
+        names <- unique(as.character(d$group))
         grid::unit(sz$small / 3 + 2, "pt") +
-            label_extent(labels, sz$small, angle = if (flip) 0 else 45,
+            label_extent(names, sz$small, angle = if (flip) 0 else 45,
                          across = if (flip) "width" else "height") +
             gap
     }
@@ -1189,6 +1762,9 @@ distribution_source <- function(d,
 #'
 #' @param bg Background colour
 #'
+#' @param collect Whether to collect the legends (the same group legend in
+#'                every plot is then shown once), default is FALSE
+#'
 #' @return The plot itself for one feature, otherwise a patchwork
 #'
 #' @keywords internal
@@ -1196,12 +1772,21 @@ combine_feature_plots <- function(plots,
                                   ncol,
                                   stack,
                                   flip,
-                                  bg) {
+                                  bg,
+                                  collect = FALSE) {
     if (length(plots) == 1) return(plots[[1]])
+    guides <- if (collect) "collect"
     layout <- if (stack) {
-        if (flip) patchwork::plot_layout(nrow = 1) else patchwork::plot_layout(ncol = 1)
+        if (flip) {
+            patchwork::plot_layout(nrow = 1, guides = guides)
+        } else {
+            patchwork::plot_layout(ncol = 1, guides = guides)
+        }
     } else {
-        patchwork::plot_layout(ncol = if (is.null(ncol)) seurat_feature_ncol(length(plots)) else ncol)
+        patchwork::plot_layout(
+            ncol = if (is.null(ncol)) seurat_feature_ncol(length(plots)) else ncol,
+            guides = guides
+        )
     }
     patchwork::wrap_plots(plots) + layout + patchwork::plot_annotation(theme = theme_bg(bg))
 }

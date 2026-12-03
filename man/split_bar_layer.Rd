@@ -4,7 +4,7 @@
 \alias{split_bar_layer}
 \title{Bars marking the split.by blocks of a violin plot}
 \usage{
-split_bar_layer(d, flip, side, cols, width, sz)
+split_bar_layer(d, flip, side, cols, width, sz, labels = TRUE)
 }
 \arguments{
 \item{d}{Long table of one feature}
@@ -18,6 +18,9 @@ split_bar_layer(d, flip, side, cols, width, sz)
 \item{width}{Thickness of the bars in points}
 
 \item{sz}{Sizes from \code{theme_sizes()}}
+
+\item{labels}{Whether the groups are named on the group axis (bars on
+their side go beyond the names), default is TRUE}
 }
 \value{
 A ggplot2 layer
