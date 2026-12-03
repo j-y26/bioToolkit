@@ -161,3 +161,11 @@ test_that("plot_profile draws one line per matrix and keeps the means", {
     f <- tempfile(fileext = ".pdf")
     expect_true(all(save_plot(p2, f) > 0))
 })
+
+test_that("plot_profile sets panels apart by their end labels", {
+    mats <- list(A = matrix(runif(200), 10), B = matrix(runif(200), 10))
+    p <- plot_profile(mats, upstream = 1000, row.split = rep(c("x", "y"), each = 5))
+    gap <- as.numeric(grid::convertUnit(p$theme$panel.spacing.x, "in"))
+    ends <- text_widths(c("-1 kb", "+1 kb"), theme_sizes()$small)
+    expect_equal(gap, sum(ends) / 2 + 0.1)
+})

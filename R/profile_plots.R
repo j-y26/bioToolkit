@@ -416,6 +416,11 @@ plot_profile <- function(mats,
     if (!is.null(groups)) {
         n_panels <- nlevels(groups)
         layout <- panel_layout(n_panels, ncol, by.row = TRUE, default_ncol = min(n_panels, 4L))
+        # The end labels of the x-axis hang half outside their panel: panels
+        # side by side are set apart by half of each, plus a gap, so that
+        # "+3 kb" of one panel does not run into "-3 kb" of the next
+        end_w <- text_widths(utils::tail(axis$labels, 1), theme_sizes()$small) / 2 +
+            text_widths(axis$labels[1], theme_sizes()$small) / 2
         p <- p +
             facet_wrap(
                 vars(.data$region_group),
@@ -426,7 +431,8 @@ plot_profile <- function(mats,
                 panel.height,
                 ncol = layout$ncol,
                 nrow = layout$nrow
-            )
+            ) +
+            theme(panel.spacing.x = unit(end_w + 0.1, "in"))
     } else {
         p <- p + panel_size_theme(panel.width, panel.height)
     }
@@ -626,20 +632,7 @@ profile_axis <- function(layout,
 profile_panel_width <- function(axis,
                                 layout,
                                 fontsize) {
-    # Measured on a null PDF device; the caller's device stays current
-    old_dev <- grDevices::dev.cur()
-    grDevices::pdf(NULL)
-    on.exit({
-        grDevices::dev.off()
-        if (old_dev > 1) grDevices::dev.set(old_dev)
-    })
-    w <- vapply(axis$labels, function(x) {
-        grid::convertWidth(
-            grid::grobWidth(grid::textGrob(x, gp = grid::gpar(fontsize = fontsize))),
-            "in",
-            valueOnly = TRUE
-        )
-    }, numeric(1))
+    w <- text_widths(axis$labels, fontsize)
     gap <- 0.05
     k <- length(w)
     n <- layout$n_up + layout$n_body + layout$n_down
@@ -649,6 +642,36 @@ profile_panel_width <- function(axis,
     need <- half[-k] + half[-1] + gap
     bins <- c(layout$n_up, if (layout$n_body > 0) layout$n_body, layout$n_down)
     max(0.9, need / (bins / n))
+}
+
+
+#' Widths of text labels in inches
+#'
+#' Text is measured with the PDF device's font metrics (Helvetica, which has
+#' Arial's widths), on a null device; the caller's device stays current.
+#'
+#' @param labels Character vector
+#'
+#' @param fontsize Font size in points
+#'
+#' @return Widths in inches, one per label
+#'
+#' @keywords internal
+text_widths <- function(labels,
+                        fontsize) {
+    old_dev <- grDevices::dev.cur()
+    grDevices::pdf(NULL)
+    on.exit({
+        grDevices::dev.off()
+        if (old_dev > 1) grDevices::dev.set(old_dev)
+    })
+    vapply(labels, function(x) {
+        grid::convertWidth(
+            grid::grobWidth(grid::textGrob(x, gp = grid::gpar(fontsize = fontsize))),
+            "in",
+            valueOnly = TRUE
+        )
+    }, numeric(1), USE.NAMES = FALSE)
 }
 
 

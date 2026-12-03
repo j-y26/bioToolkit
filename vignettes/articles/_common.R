@@ -16,9 +16,10 @@ knitr::opts_chunk$set(
 )
 
 # Figures ------------------------------------------------------------------
-# Every ggplot, patchwork or extracted legend printed in a guide is written
-# with save_plot(), at the size the plot fits (bioToolkit plots have fixed
-# panel sizes), so the web figure is exactly what save_plot() gives a user.
+# Every ggplot, patchwork, extracted legend or ComplexHeatmap figure (e.g.
+# from plot_profile_heatmap()) printed in a guide is written with
+# save_plot(), at the size the plot fits (bioToolkit plots have fixed panel
+# sizes), so the web figure is exactly what save_plot() gives a user.
 # 192 dpi is sharp on high-density screens; the image is shown at its
 # physical size (include_graphics(dpi = 192): 1 inch = 96 CSS pixels).
 # Plots without fixed panels use the chunk's fig.width / fig.height.
@@ -36,6 +37,9 @@ bt_knit_print <- function(x,
                                            width = options$fig.width, height = options$fig.height))
     knitr::knit_print(knitr::include_graphics(file, dpi = WEB_DPI), options)
 }
-for (cls in c("ggplot", "patchwork", "bt_legend")) {
+# ComplexHeatmap objects are S4; S3 methods registered for their classes are
+# dispatched on them too
+plot_classes <- c("ggplot", "patchwork", "bt_legend", "Heatmap", "HeatmapList", "Legends")
+for (cls in plot_classes) {
     registerS3method("knit_print", cls, bt_knit_print, envir = asNamespace("knitr"))
 }

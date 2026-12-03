@@ -69,6 +69,16 @@
   a logical matrix draws "*" where TRUE). `flip` rotates the heatmap,
   `x.angle` sets the angle of the labels below it.
 
+## Website
+
+* New guide "Genomic signal: profiles around regions" (simulated data):
+  `plot_profile_heatmap()` in every layout, `plot_profile()` and saving.
+* The guide "Differential expression: many comparisons" shows
+  `plot_violin()` (fold changes of Hallmark programs against the background
+  genes, per cell type) and `plot_heatmap()` (program shifts as a long table,
+  genes x cell types with significance marks, genes across bulk RNA-seq
+  samples).
+
 # bioToolkit 1.4.2
 
 ## Enrichment

@@ -28,8 +28,8 @@ functions with real output.
 ::: {.bt-card}
 [**Figure essentials and colours**](articles/figures.html)
 
-Theme, fixed panel sizes, saving to PDF / PNG, legends as files, source data,
-palettes ([all palettes](articles/palettes.html)).
+Theme, fixed panel sizes, saving to PDF / PNG (also ComplexHeatmap figures),
+legends as files, source data, palettes ([all palettes](articles/palettes.html)).
 
 `save_plot()` `theme_bioToolkit()` `extract_legend()` `bt_palette()`
 :::
@@ -78,9 +78,19 @@ and rankings.
 ::: {.bt-card}
 [**Differential expression: many comparisons**](articles/de-multi.html)
 
-DE across cell types, treatments or assays, and whether two responses agree.
+DE across cell types, treatments or assays: genes and gene programs, any
+matrix as a heatmap, and whether two responses agree.
 
-`plot_multi_volcano()` `plot_de_dots()` `plot_fc_quadrant()`
+`plot_multi_volcano()` `plot_de_dots()` `plot_violin()` `plot_heatmap()` `plot_fc_quadrant()`
+:::
+
+::: {.bt-card}
+[**Genomic signal: profiles around regions**](articles/profiles.html)
+
+ATAC, ChIP or CUT&RUN signal around TSSs, peaks or gene bodies, as deepTools
+plotHeatmap and plotProfile.
+
+`plot_profile_heatmap()` `plot_profile()`
 :::
 
 ::: {.bt-card}

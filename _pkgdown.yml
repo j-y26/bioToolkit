@@ -59,6 +59,10 @@ navbar:
       - text: "DE: many comparisons"
         href: articles/de-multi.html
       - text: -------
+      - text: Genomic signal
+      - text: Profiles around regions
+        href: articles/profiles.html
+      - text: -------
       - text: Gene sets
       - text: Gene-set enrichment
         href: articles/enrichment.html
@@ -93,6 +97,9 @@ articles:
   - articles/bulk-samples
   - articles/de-single
   - articles/de-multi
+- title: Genomic signal
+  contents:
+  - articles/profiles
 - title: Gene sets
   contents:
   - articles/enrichment
@@ -209,6 +216,7 @@ reference:
     ATAC, ChIP or CUT&RUN signal in bins around TSSs, peaks or scaled gene
     bodies: profile heatmaps side by side and mean profiles, as deepTools
     plotHeatmap and plotProfile.
+    Guide: [Profiles around regions](../articles/profiles.html).
   contents:
   - plot_profile_heatmap
   - plot_profile
