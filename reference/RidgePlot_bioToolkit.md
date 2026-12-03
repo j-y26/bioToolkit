@@ -131,8 +131,8 @@ RidgePlot_bioToolkit(
 
 - legend.position:
 
-  Position of the group legend, default is "none" (the groups are named
-  on the axis)
+  Position of the group legend. If NULL (default), "right" with
+  \`group.labels = "legend"\` and "none" with "axis"
 
 - bg:
 

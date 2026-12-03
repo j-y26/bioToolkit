@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,9 @@
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -88,7 +91,14 @@
         </dd><dt><a href="de-single.html">Differential expression: one comparison</a></dt>
         <dd><p>Read a DE table from edgeR, DESeq2, limma or Seurat; volcano and MA plots; up- and down-regulated gene lists and ranked lists for GSEA.</p>
         </dd><dt><a href="de-multi.html">Differential expression: many comparisons</a></dt>
-        <dd><p>Compare DE results across cell types, treatments, time points or assays: plot_multi_volcano(), plot_de_dots() and plot_fc_quadrant().</p>
+        <dd><p>Compare DE results across cell types, treatments, time points or assays: plot_multi_volcano(), plot_de_dots(), plot_violin(), plot_heatmap() and plot_fc_quadrant().</p>
+      </dd></dl></div>
+    <div class="section ">
+      <h3>Genomic signal</h3>
+      <div class="section-desc"></div>
+
+      <dl><dt><a href="profiles.html">Genomic signal: profiles around regions</a></dt>
+        <dd><p>ATAC, ChIP or CUT&amp;RUN signal in bins around TSSs, peaks or scaled gene bodies: plot_profile_heatmap() and plot_profile(), as deepTools plotHeatmap and plotProfile.</p>
       </dd></dl></div>
     <div class="section ">
       <h3>Gene sets</h3>

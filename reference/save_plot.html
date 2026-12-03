@@ -13,6 +13,16 @@ Plots without fixed panel sizes are saved at `width` by
              `height` inches, as with ggsave().
 A legend from extract_legend is saved on its own,
              sized to fit, with a small margin.
+ComplexHeatmap figures (a Heatmap, an
+             EnrichedHeatmap, a list of them joined with `+`, or
+             legends made with Legend() / packLegend()) are
+             drawn with ComplexHeatmap::draw() on the kind of device
+             they are written with, measured, and written at that size,
+             titles, annotations and legends included. Their size is fixed
+             when the heatmap bodies have an absolute `width` and `height`
+             (e.g. width = unit(2, &quot;in&quot;)); otherwise give `width`
+             and `height`. draw() paints a white background by
+             default; here it is `bg` (transparent unless given).
 Files are written with cairo when R has it
              (capabilities(&quot;cairo&quot;)): cairo_pdf
              for PDFs, and png (or jpeg(),
@@ -35,6 +45,16 @@ Plots without fixed panel sizes are saved at `width` by
              `height` inches, as with ggsave().
 A legend from extract_legend is saved on its own,
              sized to fit, with a small margin.
+ComplexHeatmap figures (a Heatmap, an
+             EnrichedHeatmap, a list of them joined with `+`, or
+             legends made with Legend() / packLegend()) are
+             drawn with ComplexHeatmap::draw() on the kind of device
+             they are written with, measured, and written at that size,
+             titles, annotations and legends included. Their size is fixed
+             when the heatmap bodies have an absolute `width` and `height`
+             (e.g. width = unit(2, &quot;in&quot;)); otherwise give `width`
+             and `height`. draw() paints a white background by
+             default; here it is `bg` (transparent unless given).
 Files are written with cairo when R has it
              (capabilities(&quot;cairo&quot;)): cairo_pdf
              for PDFs, and png (or jpeg(),
@@ -51,7 +71,7 @@ Files are written with cairo when R has it
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +94,9 @@ Files are written with cairo when R has it
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -120,6 +143,16 @@ Files are written with cairo when R has it
              `height` inches, as with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code>.</p>
 <p>A legend from <code><a href="extract_legend.html">extract_legend</a></code> is saved on its own,
              sized to fit, with a small margin.</p>
+<p>ComplexHeatmap figures (a <code>Heatmap</code>, an
+             <code>EnrichedHeatmap</code>, a list of them joined with `+`, or
+             legends made with <code>Legend()</code> / <code>packLegend()</code>) are
+             drawn with <code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">ComplexHeatmap::draw()</a></code> on the kind of device
+             they are written with, measured, and written at that size,
+             titles, annotations and legends included. Their size is fixed
+             when the heatmap bodies have an absolute `width` and `height`
+             (e.g. <code>width = unit(2, "in")</code>); otherwise give `width`
+             and `height`. <code>draw()</code> paints a white background by
+             default; here it is `bg` (transparent unless given).</p>
 <p>Files are written with cairo when R has it
              (<code>capabilities("cairo")</code>): <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf</a></code>
              for PDFs, and <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">png</a></code> (or <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">jpeg()</a></code>,
@@ -141,6 +174,7 @@ Files are written with cairo when R has it
 <span>  dpi <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  bg <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  family <span class="op">=</span> <span class="st">"Arial"</span>,</span>
+<span>  draw.args <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -150,8 +184,10 @@ Files are written with cairo when R has it
 
 
 <dl><dt id="arg-plot">plot<a class="anchor" aria-label="anchor" href="#arg-plot"></a></dt>
-<dd><p>A ggplot or patchwork object, or a legend from
-<code><a href="extract_legend.html">extract_legend</a></code></p></dd>
+<dd><p>A ggplot or patchwork object, a legend from
+<code><a href="extract_legend.html">extract_legend</a></code>, or a ComplexHeatmap figure: a
+<code>Heatmap</code> (or <code>EnrichedHeatmap</code>), a
+<code>HeatmapList</code>, or <code>Legends</code></p></dd>
 
 
 <dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>
@@ -184,8 +220,16 @@ If the font is not installed, the system substitutes one
 DejaVu Sans). NULL keeps the devices' default "sans"</p></dd>
 
 
+<dt id="arg-draw-args">draw.args<a class="anchor" aria-label="anchor" href="#arg-draw-args"></a></dt>
+<dd><p>A list of arguments of <code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">ComplexHeatmap::draw()</a></code> for
+ComplexHeatmap figures, e.g. `list(column_title = "Title",
+ht_gap = grid::unit(0.1, "in"))`. Default is NULL. Not used
+for ggplots</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave</a></code></p></dd>
+<dd><p>Additional arguments passed to <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave</a></code>
+(not used for ComplexHeatmap figures)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -194,8 +238,8 @@ DejaVu Sans). NULL keeps the devices' default "sans"</p></dd>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="panel_size_theme.html">panel_size_theme</a></code>, <code><a href="export_source_data.html">export_source_data</a></code>,
-         <code><a href="extract_legend.html">extract_legend</a></code></p></div>
+    <div class="dont-index"><p><code><a href="save_figure_set.html">save_figure_set</a></code>, <code><a href="panel_size_theme.html">panel_size_theme</a></code>,
+         <code><a href="export_source_data.html">export_source_data</a></code>, <code><a href="extract_legend.html">extract_legend</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -205,6 +249,17 @@ DejaVu Sans). NULL keeps the devices' default "sans"</p></dd>
 <span class="r-in"><span>    <span class="fu"><a href="theme_bioToolkit.html">theme_bioToolkit</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="panel_size_theme.html">panel_size_theme</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".pdf"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">save_plot</span><span class="op">(</span><span class="va">p</span>, <span class="va">f</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># ComplexHeatmap: fixed body size, so the file is sized to fit</span></span></span>
+<span class="r-in"><span><span class="va">ht</span> <span class="op">&lt;-</span> <span class="fu">ComplexHeatmap</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/Heatmap.html" class="external-link">Heatmap</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    name <span class="op">=</span> <span class="st">"z"</span>,</span></span>
+<span class="r-in"><span>    width <span class="op">=</span> <span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="st">"in"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    height <span class="op">=</span> <span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"in"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">save_plot</span><span class="op">(</span><span class="va">ht</span>, <span class="st">"heatmap.pdf"</span>, draw.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>column_title <span class="op">=</span> <span class="st">"Genes"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

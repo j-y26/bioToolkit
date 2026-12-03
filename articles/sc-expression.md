@@ -220,13 +220,16 @@ VlnPlot_bioToolkit(pbmc, features = c("CD14", "LYZ"), group.by = "cell_type")
 ![](sc-expression_files/figure-html/violin-8.png)
 
 Each feature has its own panel and axis; points are a random sample of
-at most `pt.n` cells per violin, rasterized.
+at most `pt.n` cells per violin, rasterized, with one size for the whole
+plot chosen from the number of points per violin. The groups are named
+by a colour legend (one for the whole figure), not on the axis.
 
 ### Variants
 
 - QC metrics
 - `split.by` and `zeros`
 - `stack`
+- `group.labels`
 - `y.max`
 
 Metadata columns work like genes, from the object or from a data frame
@@ -282,6 +285,21 @@ VlnPlot_bioToolkit(
 
 ![](sc-expression_files/figure-html/vln-stack-11.png)
 
+`group.labels = "axis"` names the groups under their violins instead of
+in a legend:
+
+``` r
+
+VlnPlot_bioToolkit(
+    pbmc,
+    features = "CD14",
+    group.by = "cell_type",
+    group.labels = "axis"
+)
+```
+
+![](sc-expression_files/figure-html/vln-axis-12.png)
+
 Zoom past a few extreme cells (`"q99"`: the 99th percentile). The
 violins and boxes are computed from all cells and cut at the top of the
 axis; points above it are not drawn:
@@ -296,7 +314,7 @@ VlnPlot_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/vln-ymax-12.png)
+![](sc-expression_files/figure-html/vln-ymax-13.png)
 
 ## Ridge plot
 
@@ -314,7 +332,7 @@ RidgePlot_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/ridge-13.png)
+![](sc-expression_files/figure-html/ridge-14.png)
 
 ``` r
 
@@ -327,7 +345,7 @@ RidgePlot_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/ridge-zeros-14.png)
+![](sc-expression_files/figure-html/ridge-zeros-15.png)
 
 ## Heatmap
 
@@ -347,7 +365,7 @@ DoHeatmap_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/heatmap-15.png)
+![](sc-expression_files/figure-html/heatmap-16.png)
 
 ### Variants
 
@@ -375,7 +393,7 @@ DoHeatmap_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/heat-groups-16.png)
+![](sc-expression_files/figure-html/heat-groups-17.png)
 
 Blocks of genes and of columns in the cell type colours
 (`feature.group.cols`, `split.by.cols`):
@@ -393,7 +411,7 @@ DoHeatmap_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/heat-bars-17.png)
+![](sc-expression_files/figure-html/heat-bars-18.png)
 
 Further metadata as colour strips above the columns, e.g. the donor of
 each cell:
@@ -412,7 +430,7 @@ DoHeatmap_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/heat-annot-18.png)
+![](sc-expression_files/figure-html/heat-annot-19.png)
 
 For many genes, names are hidden when rows are too thin; name a few with
 leader lines:
@@ -430,4 +448,4 @@ DoHeatmap_bioToolkit(
 )
 ```
 
-![](sc-expression_files/figure-html/heat-label-19.png)
+![](sc-expression_files/figure-html/heat-label-20.png)

@@ -1,6 +1,6 @@
-# Draw a grid of dots
+# Draw a grid of dots or tiles
 
-Draw a grid of dots
+Draw a grid of dots or tiles
 
 ## Usage
 
@@ -9,12 +9,13 @@ dot_grid_plot(
   df,
   x.labels,
   y.labels,
+  geom = "dot",
   x.italic = FALSE,
   y.italic = FALSE,
-  size.limits,
-  size.breaks,
+  size.limits = NULL,
+  size.breaks = NULL,
   size.labels = waiver(),
-  size.title,
+  size.title = NULL,
   fill.colours,
   fill.limits,
   fill.center = NULL,
@@ -27,6 +28,8 @@ dot_grid_plot(
   outline.title = NULL,
   strip.axis = NULL,
   strip.style = "strip",
+  strip.title = NULL,
+  x.angle = 45,
   cell.width = 0.18,
   cell.height = 0.18,
   x.group.side = "opposite",
@@ -46,15 +49,24 @@ dot_grid_plot(
   One row per dot, with columns \`x\` and \`y\` (factors; their levels
   give the order of the columns from left to right and of the rows from
   top to bottom, and must be unique across groups), \`size\` (NA: no
-  dot, but the row and column are kept), \`fill\`, and optionally
-  \`x_group\` / \`y_group\` (factors: column / row groups), \`outline\`
-  (logical: significant dots, drawn opaque with a dark ring; the others
-  are faded) and \`strip\` (the colour of the row or column, for the
-  group markers)
+  dot, but the row and column are kept; not used for tiles), \`fill\`,
+  and optionally \`x_group\` / \`y_group\` (factors: column / row
+  groups), \`outline\` (logical: significant dots, drawn opaque with a
+  dark ring; the others are faded), \`strip\` (the colour of the row or
+  column, for the group markers), \`strip_label\` (the group each marker
+  colour stands for, for its legend) and \`label\` (text drawn on the
+  cell, e.g. "\*"; NA or "" for none)
 
 - x.labels, y.labels:
 
   Display labels named by level of \`x\` / \`y\`
+
+- geom:
+
+  "dot" (default; dots sized by \`size\`, on grid lines, with axis lines
+  and ticks) or "tile" (a heatmap: tiles coloured by \`fill\` that fill
+  their cells but for a thin gap, no size legend, no axis lines or
+  ticks)
 
 - x.italic, y.italic:
 
@@ -64,15 +76,15 @@ dot_grid_plot(
 - size.limits:
 
   Range of \`size\` mapped to dot areas; values beyond are drawn at the
-  nearest end
+  nearest end (dots only)
 
 - size.breaks, size.labels:
 
-  Breaks and labels of the size legend
+  Breaks and labels of the size legend (dots only)
 
 - size.title:
 
-  Title of the size legend
+  Title of the size legend (dots only)
 
 - fill.colours:
 
@@ -124,6 +136,15 @@ dot_grid_plot(
 
   "strip" (a narrow band of tiles) or "dot" (one coloured dot per row or
   column)
+
+- strip.title:
+
+  Title of a legend of the marker colours (one key per \`strip_label\`),
+  or NULL (default) for none. Not with \`outline\`
+
+- x.angle:
+
+  Angle of the x-axis labels: 45 (default), 90 or 0
 
 - cell.width, cell.height:
 

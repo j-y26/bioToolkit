@@ -21,6 +21,17 @@ A legend from
 [`extract_legend`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
 is saved on its own, sized to fit, with a small margin.
 
+ComplexHeatmap figures (a `Heatmap`, an `EnrichedHeatmap`, a list of
+them joined with \`+\`, or legends made with `Legend()` /
+`packLegend()`) are drawn with
+[`ComplexHeatmap::draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html)
+on the kind of device they are written with, measured, and written at
+that size, titles, annotations and legends included. Their size is fixed
+when the heatmap bodies have an absolute \`width\` and \`height\` (e.g.
+`width = unit(2, "in")`); otherwise give \`width\` and \`height\`.
+`draw()` paints a white background by default; here it is \`bg\`
+(transparent unless given).
+
 Files are written with cairo when R has it (`capabilities("cairo")`):
 [`cairo_pdf`](https://rdrr.io/r/grDevices/cairo.html) for PDFs, and
 [`png`](https://rdrr.io/r/grDevices/png.html) (or
@@ -46,6 +57,7 @@ save_plot(
   dpi = 1000,
   bg = NULL,
   family = "Arial",
+  draw.args = NULL,
   ...
 )
 ```
@@ -54,8 +66,10 @@ save_plot(
 
 - plot:
 
-  A ggplot or patchwork object, or a legend from
-  [`extract_legend`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
+  A ggplot or patchwork object, a legend from
+  [`extract_legend`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md),
+  or a ComplexHeatmap figure: a `Heatmap` (or `EnrichedHeatmap`), a
+  `HeatmapList`, or `Legends`
 
 - filename:
 
@@ -87,10 +101,18 @@ save_plot(
   Sans, which has Arial's widths, or the wider DejaVu Sans). NULL keeps
   the devices' default "sans"
 
+- draw.args:
+
+  A list of arguments of
+  [`ComplexHeatmap::draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html)
+  for ComplexHeatmap figures, e.g. \`list(column_title = "Title", ht_gap
+  = grid::unit(0.1, "in"))\`. Default is NULL. Not used for ggplots
+
 - ...:
 
   Additional arguments passed to
-  [`ggsave`](https://ggplot2.tidyverse.org/reference/ggsave.html)
+  [`ggsave`](https://ggplot2.tidyverse.org/reference/ggsave.html) (not
+  used for ComplexHeatmap figures)
 
 ## Value
 
@@ -98,6 +120,7 @@ The width and height of the saved file in inches, invisibly
 
 ## See also
 
+[`save_figure_set`](https://j-y26.github.io/bioToolkit/reference/save_figure_set.md),
 [`panel_size_theme`](https://j-y26.github.io/bioToolkit/reference/panel_size_theme.md),
 [`export_source_data`](https://j-y26.github.io/bioToolkit/reference/export_source_data.md),
 [`extract_legend`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
@@ -110,4 +133,15 @@ p <- ggplot(mtcars, aes(wt, mpg)) + geom_point() +
     theme_bioToolkit() + panel_size_theme(2.5, 2)
 f <- tempfile(fileext = ".pdf")
 save_plot(p, f)
+
+if (FALSE) { # \dontrun{
+# ComplexHeatmap: fixed body size, so the file is sized to fit
+ht <- ComplexHeatmap::Heatmap(
+    matrix(rnorm(60), 10),
+    name = "z",
+    width = grid::unit(1.5, "in"),
+    height = grid::unit(2, "in")
+)
+save_plot(ht, "heatmap.pdf", draw.args = list(column_title = "Genes"))
+} # }
 ```

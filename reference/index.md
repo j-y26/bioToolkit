@@ -3,8 +3,8 @@
 ## Figure essentials
 
 Shared by every plot: the theme, fixed panel sizes, saving to PDF and
-PNG, legends as separate files, the data behind a plot, italic gene
-names. Guide: [Figure essentials and
+PNG (ggplot2 and ComplexHeatmap), legends as separate files, the data
+behind a plot, italic gene names. Guide: [Figure essentials and
 colours](https://j-y26.github.io/bioToolkit/articles/figures.md).
 
 - [`theme_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/theme_bioToolkit.md)
@@ -13,6 +13,8 @@ colours](https://j-y26.github.io/bioToolkit/articles/figures.md).
   : Theme giving panels a fixed absolute size
 - [`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md)
   : Save a plot to a file sized to fit it
+- [`save_figure_set()`](https://j-y26.github.io/bioToolkit/reference/save_figure_set.md)
+  : Save a figure with and without its legend
 - [`extract_legend()`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
   [`print(`*`<bt_legend>`*`)`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
   : Extract the legend of a plot
@@ -144,8 +146,9 @@ comparison](https://j-y26.github.io/bioToolkit/articles/de-single.md).
 
 ## Differential expression: many comparisons
 
-DE across cell types, time points, treatments or assays. Guide: [DE:
-many
+DE across cell types, time points, treatments or assays; distributions
+of fold changes of gene groups (e.g. programs vs background); heatmaps
+of any matrix (genes x samples, scores x comparisons). Guide: [DE: many
 comparisons](https://j-y26.github.io/bioToolkit/articles/de-multi.md).
 
 - [`plot_multi_volcano()`](https://j-y26.github.io/bioToolkit/reference/plot_multi_volcano.md)
@@ -154,6 +157,22 @@ comparisons](https://j-y26.github.io/bioToolkit/articles/de-multi.md).
   : Dot plot of differential expression across comparisons
 - [`plot_fc_quadrant()`](https://j-y26.github.io/bioToolkit/reference/plot_fc_quadrant.md)
   : Quadrant plot of the log fold changes of two DE comparisons
+- [`plot_violin()`](https://j-y26.github.io/bioToolkit/reference/plot_violin.md)
+  : Violin plot of values in a table
+- [`plot_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_heatmap.md)
+  : Heatmap of a matrix
+
+## Genomic signal: profiles around regions
+
+ATAC, ChIP or CUT&RUN signal in bins around TSSs, peaks or scaled gene
+bodies: profile heatmaps side by side and mean profiles, as deepTools
+plotHeatmap and plotProfile. Guide: [Profiles around
+regions](https://j-y26.github.io/bioToolkit/articles/profiles.md).
+
+- [`plot_profile_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_profile_heatmap.md)
+  : Profile heatmaps of signal around regions
+- [`plot_profile()`](https://j-y26.github.io/bioToolkit/reference/plot_profile.md)
+  : Mean profiles of signal around regions
 
 ## Gene-set enrichment
 

@@ -23,8 +23,8 @@ of its functions with real output.
 [**Figure essentials and
 colours**](https://j-y26.github.io/bioToolkit/articles/figures.md)
 
-Theme, fixed panel sizes, saving to PDF / PNG, legends as files, source
-data, palettes ([all
+Theme, fixed panel sizes, saving to PDF / PNG (also ComplexHeatmap
+figures), legends as files, source data, palettes ([all
 palettes](https://j-y26.github.io/bioToolkit/articles/palettes.md)).
 
 [`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md)
@@ -83,12 +83,23 @@ lists and rankings.
 [**Differential expression: many
 comparisons**](https://j-y26.github.io/bioToolkit/articles/de-multi.md)
 
-DE across cell types, treatments or assays, and whether two responses
-agree.
+DE across cell types, treatments or assays: genes and gene programs, any
+matrix as a heatmap, and whether two responses agree.
 
 [`plot_multi_volcano()`](https://j-y26.github.io/bioToolkit/reference/plot_multi_volcano.md)
 [`plot_de_dots()`](https://j-y26.github.io/bioToolkit/reference/plot_de_dots.md)
+[`plot_violin()`](https://j-y26.github.io/bioToolkit/reference/plot_violin.md)
+[`plot_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_heatmap.md)
 [`plot_fc_quadrant()`](https://j-y26.github.io/bioToolkit/reference/plot_fc_quadrant.md)
+
+[**Genomic signal: profiles around
+regions**](https://j-y26.github.io/bioToolkit/articles/profiles.md)
+
+ATAC, ChIP or CUT&RUN signal around TSSs, peaks or gene bodies, as
+deepTools plotHeatmap and plotProfile.
+
+[`plot_profile_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_profile_heatmap.md)
+[`plot_profile()`](https://j-y26.github.io/bioToolkit/reference/plot_profile.md)
 
 [**Gene-set
 enrichment**](https://j-y26.github.io/bioToolkit/articles/enrichment.md)

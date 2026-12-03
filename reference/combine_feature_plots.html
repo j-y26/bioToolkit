@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,9 @@
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -67,7 +70,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">combine_feature_plots</span><span class="op">(</span><span class="va">plots</span>, <span class="va">ncol</span>, <span class="va">stack</span>, <span class="va">flip</span>, <span class="va">bg</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">combine_feature_plots</span><span class="op">(</span><span class="va">plots</span>, <span class="va">ncol</span>, <span class="va">stack</span>, <span class="va">flip</span>, <span class="va">bg</span>, collect <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -92,6 +95,11 @@
 
 <dt id="arg-bg">bg<a class="anchor" aria-label="anchor" href="#arg-bg"></a></dt>
 <dd><p>Background colour</p></dd>
+
+
+<dt id="arg-collect">collect<a class="anchor" aria-label="anchor" href="#arg-collect"></a></dt>
+<dd><p>Whether to collect the legends (the same group legend in
+every plot is then shown once), default is FALSE</p></dd>
 
 </dl></div>
     <div class="section level2">

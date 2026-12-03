@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,9 @@
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -96,6 +99,7 @@
 <span>  split.by.cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  split.by.side <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"opposite"</span>, <span class="st">"labels"</span><span class="op">)</span>,</span>
 <span>  group.bar.width <span class="op">=</span> <span class="fl">3.5</span>,</span>
+<span>  group.labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"legend"</span>, <span class="st">"axis"</span><span class="op">)</span>,</span>
 <span>  cells <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  assay <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  slot <span class="op">=</span> <span class="st">"data"</span>,</span>
@@ -108,7 +112,7 @@
 <span>  box <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  box.width <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  pt.n <span class="op">=</span> <span class="fl">1500</span>,</span>
-<span>  pt.size <span class="op">=</span> <span class="fl">0.16</span>,</span>
+<span>  pt.size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.4</span>,</span>
 <span>  adjust <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -121,7 +125,7 @@
 <span>  raster <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  raster.dpi <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42</span>,</span>
-<span>  legend.position <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  legend.position <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  bg <span class="op">=</span> <span class="st">"transparent"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -172,6 +176,13 @@ opposite the group names: on top, or on the right with
 <dt id="arg-group-bar-width">group.bar.width<a class="anchor" aria-label="anchor" href="#arg-group-bar-width"></a></dt>
 <dd><p>Thickness of the `split.by` bars in points, default
 is 3.5</p></dd>
+
+
+<dt id="arg-group-labels">group.labels<a class="anchor" aria-label="anchor" href="#arg-group-labels"></a></dt>
+<dd><p>How the groups are named: "legend" (default; a colour
+legend of `group.by`, no names or ticks on the group
+axis, which suits repeated blocks and long names) or
+"axis" (names on the group axis, no legend)</p></dd>
 
 
 <dt id="arg-cells">cells<a class="anchor" aria-label="anchor" href="#arg-cells"></a></dt>
@@ -245,7 +256,9 @@ random (`seed`), default is 1500. 0 draws no points; Inf all</p></dd>
 
 
 <dt id="arg-pt-size">pt.size<a class="anchor" aria-label="anchor" href="#arg-pt-size"></a></dt>
-<dd><p>Size of the points, default is 0.16</p></dd>
+<dd><p>Size of the points. If NULL (default), one size for every
+violin of the plot, from the largest number of points drawn
+in one violin (see Details)</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -282,7 +295,8 @@ inches, default is 0.35</p></dd>
 <dd><p>Length of the value axis in inches: the
 panel height for vertical violins and the
 width for horizontal ones. If NULL
-(default), 1.6, or 0.5 when stacked</p></dd>
+(default), 1.6; when stacked, 0.5 (rows)
+or 0.8 (columns, `flip = TRUE`)</p></dd>
 
 
 <dt id="arg-raster">raster<a class="anchor" aria-label="anchor" href="#arg-raster"></a></dt>
@@ -299,8 +313,9 @@ above 2000 points; or TRUE / FALSE</p></dd>
 
 
 <dt id="arg-legend-position">legend.position<a class="anchor" aria-label="anchor" href="#arg-legend-position"></a></dt>
-<dd><p>Position of the group legend, default is "none"
-(the groups are named on the axis)</p></dd>
+<dd><p>Position of the group legend. If NULL (default),
+"right" with `group.labels = "legend"` and "none"
+with "axis"</p></dd>
 
 
 <dt id="arg-bg">bg<a class="anchor" aria-label="anchor" href="#arg-bg"></a></dt>
@@ -316,13 +331,18 @@ above 2000 points; or TRUE / FALSE</p></dd>
     <p>Cells without a value of `group.by` (or `split.by`) are left out, with a
 message. Group colours are taken from all levels of `group.by` in the
 whole object, so that they match an embedding of all cells.</p>
-<p>The source data (<code><a href="export_source_data.html">export_source_data</a></code>) hold one row per cell
+<p>With `pt.size = NULL`, the point size is
+`min(1, max(0.1, 6 / sqrt(n)))`, n being the largest number of points
+drawn in one violin, so that the points cover about the same share of the
+jitter band of a violin whatever their number:</p>
+<table class="table table"><tr><td>points per violin</td><td>25</td><td>50</td><td>100</td><td>500</td><td>1500</td><td>3600 or more</td></tr><tr><td>size</td><td>1</td><td>0.85</td><td>0.6</td><td>0.27</td><td>0.15</td><td>0.1</td></tr></table><p>The source data (<code><a href="export_source_data.html">export_source_data</a></code>) hold one row per cell
 and feature: `cell`, `group`, `split`, `feature`, `value`, whether the cell
 is `drawn` (`zeros`, `log`) and, for genes, the `assay` and `layer`.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="RidgePlot_bioToolkit.html">RidgePlot_bioToolkit</a></code>, <code><a href="DotPlot_bioToolkit.html">DotPlot_bioToolkit</a></code>,
+    <div class="dont-index"><p><code><a href="plot_violin.html">plot_violin</a></code> for a table of values (e.g. genes),
+         <code><a href="RidgePlot_bioToolkit.html">RidgePlot_bioToolkit</a></code>, <code><a href="DotPlot_bioToolkit.html">DotPlot_bioToolkit</a></code>,
          <code><a href="save_plot.html">save_plot</a></code>, <code><a href="export_source_data.html">export_source_data</a></code></p></div>
     </div>
 
@@ -333,9 +353,9 @@ is `drawn` (`zeros`, `log`) and, for genes, the `assay` and `layer`.</p>
 <span class="r-in"><span><span class="fu">VlnPlot_bioToolkit</span><span class="op">(</span><span class="va">obj</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nCount_RNA"</span>, <span class="st">"nFeature_RNA"</span>, <span class="st">"percent.mt"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   group.by <span class="op">=</span> <span class="st">"sample"</span>, log <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nCount_RNA"</span>, <span class="st">"nFeature_RNA"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Genes per cell type, horizontal</span></span></span>
+<span class="r-in"><span><span class="co"># Genes per cell type, horizontal, cell types named on the axis</span></span></span>
 <span class="r-in"><span><span class="fu">VlnPlot_bioToolkit</span><span class="op">(</span><span class="va">obj</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cdh5"</span>, <span class="st">"Col1a1"</span><span class="op">)</span>, group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span></span>
-<span class="r-in"><span>                   assay <span class="op">=</span> <span class="st">"SCT"</span>, flip <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                   assay <span class="op">=</span> <span class="st">"SCT"</span>, flip <span class="op">=</span> <span class="cn">TRUE</span>, group.labels <span class="op">=</span> <span class="st">"axis"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Conditions compared within each cell type; % above 0 for sparse genes</span></span></span>
 <span class="r-in"><span><span class="fu">VlnPlot_bioToolkit</span><span class="op">(</span><span class="va">obj</span>, <span class="st">"Nppa"</span>, group.by <span class="op">=</span> <span class="st">"condition"</span>,</span></span>

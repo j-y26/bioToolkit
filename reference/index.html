@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,9 @@
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -62,7 +65,7 @@
     <div class="section level2">
       <h2 id="figure-essentials">Figure essentials<a class="anchor" aria-label="anchor" href="#figure-essentials"></a></h2>
 
-      <div class="section-desc"><p>Shared by every plot: the theme, fixed panel sizes, saving to PDF and PNG, legends as separate files, the data behind a plot, italic gene names. Guide: <a href="../articles/figures.html">Figure essentials and colours</a>.</p></div>
+      <div class="section-desc"><p>Shared by every plot: the theme, fixed panel sizes, saving to PDF and PNG (ggplot2 and ComplexHeatmap), legends as separate files, the data behind a plot, italic gene names. Guide: <a href="../articles/figures.html">Figure essentials and colours</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -89,6 +92,13 @@
 
         </dt>
         <dd>Save a plot to a file sized to fit it</dd>
+
+        <dt>
+
+          <code><a href="save_figure_set.html">save_figure_set()</a></code>
+
+        </dt>
+        <dd>Save a figure with and without its legend</dd>
 
         <dt>
 
@@ -426,7 +436,7 @@
       </dl></div><div class="section level2">
       <h2 id="differential-expression-many-comparisons">Differential expression: many comparisons<a class="anchor" aria-label="anchor" href="#differential-expression-many-comparisons"></a></h2>
 
-      <div class="section-desc"><p>DE across cell types, time points, treatments or assays. Guide: <a href="../articles/de-multi.html">DE: many comparisons</a>.</p></div>
+      <div class="section-desc"><p>DE across cell types, time points, treatments or assays; distributions of fold changes of gene groups (e.g. programs vs background); heatmaps of any matrix (genes x samples, scores x comparisons). Guide: <a href="../articles/de-multi.html">DE: many comparisons</a>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -453,6 +463,43 @@
 
         </dt>
         <dd>Quadrant plot of the log fold changes of two DE comparisons</dd>
+
+        <dt>
+
+          <code><a href="plot_violin.html">plot_violin()</a></code>
+
+        </dt>
+        <dd>Violin plot of values in a table</dd>
+
+        <dt>
+
+          <code><a href="plot_heatmap.html">plot_heatmap()</a></code>
+
+        </dt>
+        <dd>Heatmap of a matrix</dd>
+      </dl></div><div class="section level2">
+      <h2 id="genomic-signal-profiles-around-regions">Genomic signal: profiles around regions<a class="anchor" aria-label="anchor" href="#genomic-signal-profiles-around-regions"></a></h2>
+
+      <div class="section-desc"><p>ATAC, ChIP or CUT&amp;RUN signal in bins around TSSs, peaks or scaled gene bodies: profile heatmaps side by side and mean profiles, as deepTools plotHeatmap and plotProfile. Guide: <a href="../articles/profiles.html">Profiles around regions</a>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="plot_profile_heatmap.html">plot_profile_heatmap()</a></code>
+
+        </dt>
+        <dd>Profile heatmaps of signal around regions</dd>
+
+        <dt>
+
+          <code><a href="plot_profile.html">plot_profile()</a></code>
+
+        </dt>
+        <dd>Mean profiles of signal around regions</dd>
       </dl></div><div class="section level2">
       <h2 id="gene-set-enrichment">Gene-set enrichment<a class="anchor" aria-label="anchor" href="#gene-set-enrichment"></a></h2>
 

@@ -5,7 +5,7 @@ Bars marking the split.by blocks of a violin plot
 ## Usage
 
 ``` r
-split_bar_layer(d, flip, side, cols, width, sz)
+split_bar_layer(d, flip, side, cols, width, sz, labels = TRUE)
 ```
 
 ## Arguments
@@ -34,6 +34,11 @@ split_bar_layer(d, flip, side, cols, width, sz)
 
   Sizes from
   [`theme_sizes()`](https://j-y26.github.io/bioToolkit/reference/theme_sizes.md)
+
+- labels:
+
+  Whether the groups are named on the group axis (bars on their side go
+  beyond the names), default is TRUE
 
 ## Value
 

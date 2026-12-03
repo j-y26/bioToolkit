@@ -5,7 +5,7 @@ Combine one plot per feature
 ## Usage
 
 ``` r
-combine_feature_plots(plots, ncol, stack, flip, bg)
+combine_feature_plots(plots, ncol, stack, flip, bg, collect = FALSE)
 ```
 
 ## Arguments
@@ -29,6 +29,11 @@ combine_feature_plots(plots, ncol, stack, flip, bg)
 - bg:
 
   Background colour
+
+- collect:
+
+  Whether to collect the legends (the same group legend in every plot is
+  then shown once), default is FALSE
 
 ## Value
 

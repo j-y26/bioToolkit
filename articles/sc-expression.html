@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,9 @@
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -327,12 +330,16 @@ SCpubr) the mean of log values, less driven by a few very high cells.
 </h2>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/VlnPlot_bioToolkit.html">VlnPlot_bioToolkit</a></span><span class="op">(</span><span class="va">pbmc</span>, features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD14"</span>, <span class="st">"LYZ"</span><span class="op">)</span>, group.by <span class="op">=</span> <span class="st">"cell_type"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/violin-8.png" class="r-plt" alt="" width="642" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/violin-8.png" class="r-plt" alt="" width="760" style="display: block; margin: auto;"></p>
 <p>Each feature has its own panel and axis; points are a random sample
-of at most <code>pt.n</code> cells per violin, rasterized.</p>
+of at most <code>pt.n</code> cells per violin, rasterized, with one size
+for the whole plot chosen from the number of points per violin. The
+groups are named by a colour legend (one for the whole figure), not on
+the axis.</p>
 <div class="section level3 tabset tabset-pills">
 <h3 class="tabset tabset-pills" id="variants-1">Variants<a class="anchor" aria-label="anchor" href="#variants-1"></a>
 </h3>
+
 
 
 
@@ -341,6 +348,7 @@ of at most <code>pt.n</code> cells per violin, rasterized.</p>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#qc-metrics" id="qc-metrics-tab" type="button" role="tab" aria-controls="qc-metrics" aria-selected="true" class="active nav-link">QC metrics</button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#split-by-and-zeros" id="split-by-and-zeros-tab" type="button" role="tab" aria-controls="split-by-and-zeros" aria-selected="false" class="nav-link"><code>split.by</code> and <code>zeros</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#stack" id="stack-tab" type="button" role="tab" aria-controls="stack" aria-selected="false" class="nav-link"><code>stack</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#group-labels" id="group-labels-tab" type="button" role="tab" aria-controls="group-labels" aria-selected="false" class="nav-link"><code>group.labels</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#y-max" id="y-max-tab" type="button" role="tab" aria-controls="y-max" aria-selected="false" class="nav-link"><code>y.max</code></button></li>
 </ul>
 <div class="tab-content">
@@ -358,7 +366,7 @@ log10 axis:</p>
 <span>    flip <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    pt.n <span class="op">=</span> <span class="fl">300</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/vln-qc-9.png" class="r-plt" alt="" width="540" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/vln-qc-9.png" class="r-plt" alt="" width="476" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="split-by-and-zeros" role="tabpanel" aria-labelledby="split-by-and-zeros-tab">
 
@@ -377,7 +385,7 @@ their colours (<code>split.by.cols</code>):</p>
 <span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey60"</span>, <span class="st">"#B5338A"</span><span class="op">)</span>,</span>
 <span>    split.by.cols <span class="op">=</span> <span class="va">cell_cols</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/vln-split-10.png" class="r-plt" alt="" width="636" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/vln-split-10.png" class="r-plt" alt="" width="716" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="stack" role="tabpanel" aria-labelledby="stack-tab">
 
@@ -391,21 +399,34 @@ draws no points:</p>
 <span>    stack <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    pt.n <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/vln-stack-11.png" class="r-plt" alt="" width="375" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/vln-stack-11.png" class="r-plt" alt="" width="493" style="display: block; margin: auto;"></p>
+</div>
+<div class="tab-pane" id="group-labels" role="tabpanel" aria-labelledby="group-labels-tab">
+
+<p><code>group.labels = "axis"</code> names the groups under their
+violins instead of in a legend:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/VlnPlot_bioToolkit.html">VlnPlot_bioToolkit</a></span><span class="op">(</span></span>
+<span>    <span class="va">pbmc</span>,</span>
+<span>    features <span class="op">=</span> <span class="st">"CD14"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    group.labels <span class="op">=</span> <span class="st">"axis"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="sc-expression_files/figure-html/vln-axis-12.png" class="r-plt" alt="" width="314" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="y-max" role="tabpanel" aria-labelledby="y-max-tab">
 
 <p>Zoom past a few extreme cells (<code>"q99"</code>: the 99th
 percentile). The violins and boxes are computed from all cells and cut
 at the top of the axis; points above it are not drawn:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/VlnPlot_bioToolkit.html">VlnPlot_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
 <span>    features <span class="op">=</span> <span class="st">"nCount_RNA"</span>,</span>
 <span>    group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
 <span>    y.max <span class="op">=</span> <span class="st">"q99"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/vln-ymax-12.png" class="r-plt" alt="" width="305" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/vln-ymax-13.png" class="r-plt" alt="" width="420" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>
@@ -416,15 +437,15 @@ at the top of the axis; points above it are not drawn:</p>
 <p>The same data arguments as the violin plot, drawn as density ridges.
 Each ridge is scaled to its own height, so ridges compare shapes, not
 cell numbers; <code>overlap</code> sets how far they overlap.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/RidgePlot_bioToolkit.html">RidgePlot_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
 <span>    features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ISG15"</span>, <span class="st">"nFeature_RNA"</span><span class="op">)</span>,</span>
 <span>    group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
 <span>    overlap <span class="op">=</span> <span class="fl">1.5</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/ridge-13.png" class="r-plt" alt="" width="692" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<p><img src="sc-expression_files/figure-html/ridge-14.png" class="r-plt" alt="" width="692" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/RidgePlot_bioToolkit.html">RidgePlot_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
 <span>    features <span class="op">=</span> <span class="st">"CXCL10"</span>,</span>
@@ -432,7 +453,7 @@ cell numbers; <code>overlap</code> sets how far they overlap.</p>
 <span>    zeros <span class="op">=</span> <span class="st">"annotate"</span>,</span>
 <span>    cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">pbmc</span><span class="op">)</span><span class="op">[</span><span class="va">pbmc</span><span class="op">$</span><span class="va">condition</span> <span class="op">==</span> <span class="st">"IFN-beta"</span><span class="op">]</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/ridge-zeros-14.png" class="r-plt" alt="" width="339" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/ridge-zeros-15.png" class="r-plt" alt="" width="339" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="heatmap">Heatmap<a class="anchor" aria-label="anchor" href="#heatmap"></a>
@@ -442,14 +463,14 @@ marked by a bar opposite the gene names; columns are cells (at most
 <code>max.cells</code> per group, so that small groups stay visible),
 z-scored per gene, in blocks named on top. Any gene of the assay can be
 drawn, not only those in <code>scale.data</code>.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/DoHeatmap_bioToolkit.html">DoHeatmap_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
 <span>    features <span class="op">=</span> <span class="fu"><a href="../reference/top_markers.html">top_markers</a></span><span class="op">(</span><span class="va">markers</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
 <span>    group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
 <span>    max.cells <span class="op">=</span> <span class="fl">100</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/heatmap-15.png" class="r-plt" alt="" width="950" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/heatmap-16.png" class="r-plt" alt="" width="950" style="display: block; margin: auto;"></p>
 <div class="section level3 tabset tabset-pills">
 <h3 class="tabset tabset-pills" id="variants-2">Variants<a class="anchor" aria-label="anchor" href="#variants-2"></a>
 </h3>
@@ -468,7 +489,7 @@ drawn, not only those in <code>scale.data</code>.</p>
 
 <p>One column per group mean: here conditions (dots) within cell types
 (blocks). Group means use a light-centred diverging palette:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">heat_genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="st">"IFN-stimulated"</span> <span class="op">=</span> <span class="va">isg</span>,</span>
 <span>    <span class="st">"Markers"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD3E"</span>, <span class="st">"MS4A1"</span>, <span class="st">"CD14"</span><span class="op">)</span></span>
@@ -481,13 +502,13 @@ drawn, not only those in <code>scale.data</code>.</p>
 <span>    columns <span class="op">=</span> <span class="st">"groups"</span>,</span>
 <span>    group.cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey60"</span>, <span class="st">"#B5338A"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/heat-groups-16.png" class="r-plt" alt="" width="550" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/heat-groups-17.png" class="r-plt" alt="" width="550" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="bar-colours" role="tabpanel" aria-labelledby="bar-colours-tab">
 
 <p>Blocks of genes and of columns in the cell type colours
 (<code>feature.group.cols</code>, <code>split.by.cols</code>):</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/DoHeatmap_bioToolkit.html">DoHeatmap_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
 <span>    features <span class="op">=</span> <span class="fu"><a href="../reference/top_markers.html">top_markers</a></span><span class="op">(</span><span class="va">markers</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
@@ -497,13 +518,13 @@ drawn, not only those in <code>scale.data</code>.</p>
 <span>    feature.group.cols <span class="op">=</span> <span class="va">cell_cols</span>,</span>
 <span>    split.by.cols <span class="op">=</span> <span class="va">cell_cols</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/heat-bars-17.png" class="r-plt" alt="" width="950" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/heat-bars-18.png" class="r-plt" alt="" width="950" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="annotations" role="tabpanel" aria-labelledby="annotations-tab">
 
 <p>Further metadata as colour strips above the columns, e.g. the donor
 of each cell:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mono</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">pbmc</span><span class="op">)</span><span class="op">[</span><span class="va">pbmc</span><span class="op">$</span><span class="va">cell_type</span> <span class="op">==</span> <span class="st">"CD14 Mono"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/DoHeatmap_bioToolkit.html">DoHeatmap_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
@@ -514,13 +535,13 @@ of each cell:</p>
 <span>    max.cells <span class="op">=</span> <span class="fl">150</span>,</span>
 <span>    group.cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey60"</span>, <span class="st">"#B5338A"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/heat-annot-18.png" class="r-plt" alt="" width="730" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/heat-annot-19.png" class="r-plt" alt="" width="730" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="label-features" role="tabpanel" aria-labelledby="label-features-tab">
 
 <p>For many genes, names are hidden when rows are too thin; name a few
 with leader lines:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">top20</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/top_markers.html">top_markers</a></span><span class="op">(</span><span class="va">markers</span>, n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">first_genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">top20</span>, <span class="va">`[`</span>, <span class="st">""</span>, <span class="fl">1</span><span class="op">)</span>   <span class="co"># first gene of each group</span></span>
 <span><span class="fu"><a href="../reference/DoHeatmap_bioToolkit.html">DoHeatmap_bioToolkit</a></span><span class="op">(</span></span>
@@ -530,7 +551,7 @@ with leader lines:</p>
 <span>    max.cells <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>    label.features <span class="op">=</span> <span class="va">first_genes</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="sc-expression_files/figure-html/heat-label-19.png" class="r-plt" alt="" width="896" style="display: block; margin: auto;"></p>
+<p><img src="sc-expression_files/figure-html/heat-label-20.png" class="r-plt" alt="" width="896" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>

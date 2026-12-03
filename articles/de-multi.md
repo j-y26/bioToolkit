@@ -1,15 +1,21 @@
 # Differential expression: many comparisons
 
 **Question:** across several comparisons, how many genes change, which
-genes change where, and do two comparisons agree?
+genes and gene programs change where, and do two comparisons agree?
 
 | Function | Shows | Best for |
 |----|----|----|
 | [`plot_multi_volcano()`](https://j-y26.github.io/bioToolkit/reference/plot_multi_volcano.md) | the genes of each comparison, one column each | the size and shape of each response |
 | [`plot_de_dots()`](https://j-y26.github.io/bioToolkit/reference/plot_de_dots.md) | chosen genes × comparisons: fold change and significance | specific genes across comparisons |
+| [`plot_violin()`](https://j-y26.github.io/bioToolkit/reference/plot_violin.md) | the fold changes of gene groups (programs and the background), per comparison | whether a whole program shifts |
+| [`plot_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_heatmap.md) | any matrix or long table as tiles | one number per program (or gene) and comparison; genes across samples |
 | [`plot_fc_quadrant()`](https://j-y26.github.io/bioToolkit/reference/plot_fc_quadrant.md) | fold changes of one comparison against another | whether two responses agree |
 
-All three read their input with
+[`plot_multi_volcano()`](https://j-y26.github.io/bioToolkit/reference/plot_multi_volcano.md),
+[`plot_de_dots()`](https://j-y26.github.io/bioToolkit/reference/plot_de_dots.md)
+and
+[`plot_fc_quadrant()`](https://j-y26.github.io/bioToolkit/reference/plot_fc_quadrant.md)
+read their input with
 [`standardize_de()`](https://j-y26.github.io/bioToolkit/reference/standardize_de.md)
 (see [DE: one
 comparison](https://j-y26.github.io/bioToolkit/articles/de-single.md)):
@@ -240,6 +246,279 @@ plot_de_dots(
 
 ![](de-multi_files/figure-html/dots-groups-12.png)
 
+## Gene programs: fold-change distributions
+
+Does a whole program of genes move, and is the shift larger in some cell
+types?
+[`plot_violin()`](https://j-y26.github.io/bioToolkit/reference/plot_violin.md)
+draws a numeric column of any long table: here the log2 fold changes of
+the genes of two MSigDB Hallmark programs, and of the background (tested
+genes in none of the programs below), in each cell type. `group.by`
+gives the violins compared (filled by colour, named in the legend),
+`split.by` the labelled blocks.
+
+``` r
+
+# Symbols shared by several genes carry their Ensembl ID ("CCL5_ENSG...")
+symbol <- function(x) sub("_ENSG[0-9]+$", "", x)
+hallmark <- docs_hallmark()
+hallmark_sets <- split(hallmark$gene_symbol, hallmark$gs_name)
+programs <- c(
+    "IFN-α response" = "HALLMARK_INTERFERON_ALPHA_RESPONSE",
+    "IFN-γ response" = "HALLMARK_INTERFERON_GAMMA_RESPONSE",
+    "Inflammatory response" = "HALLMARK_INFLAMMATORY_RESPONSE",
+    "TNF-α via NF-κB" = "HALLMARK_TNFA_SIGNALING_VIA_NFKB",
+    "IL-6 / JAK / STAT3" = "HALLMARK_IL6_JAK_STAT3_SIGNALING",
+    "Oxidative phosphorylation" = "HALLMARK_OXIDATIVE_PHOSPHORYLATION",
+    "MYC targets V1" = "HALLMARK_MYC_TARGETS_V1"
+)
+program_genes <- hallmark_sets[programs]
+names(program_genes) <- names(programs)
+
+# Long table: one row per gene and class in each cell type (a gene in two
+# programs is in both)
+fc_rows <- list()
+for (ct in names(de)) {
+    gene <- symbol(rownames(de[[ct]]))
+    logfc <- de[[ct]]$logFC
+    background <- !(gene %in% unlist(program_genes))
+    fc_rows[[length(fc_rows) + 1]] <- data.frame(
+        cell_type = ct,
+        class = "Background",
+        gene = gene[background],
+        logFC = logfc[background]
+    )
+    for (p in names(program_genes)) {
+        hit <- gene %in% program_genes[[p]]
+        fc_rows[[length(fc_rows) + 1]] <- data.frame(
+            cell_type = ct,
+            class = p,
+            gene = gene[hit],
+            logFC = logfc[hit]
+        )
+    }
+}
+fc_long <- do.call(rbind, fc_rows)
+fc_long$cell_type <- factor(fc_long$cell_type, levels = names(de))
+fc_long$class <- factor(fc_long$class, levels = c("Background", names(programs)))
+```
+
+``` r
+
+shown <- c("Background", "IFN-α response", "Oxidative phosphorylation")
+two_programs <- fc_long$class %in% shown
+plot_violin(
+    droplevels(fc_long[two_programs, ]),
+    value = "logFC",
+    group.by = "class",
+    split.by = "cell_type",
+    hline = 0,
+    cols = c("grey70", "#B5338A", "#2C5DA8")
+)
+```
+
+![](de-multi_files/figure-html/violin-13.png)
+
+The interferon-α response genes are shifted up in every cell type, most
+in CD14 monocytes; oxidative phosphorylation genes sit on the
+background, a little below it in the monocytes. A box marks the median
+and quartiles, and up to `pt.n` genes per violin (1,500) are drawn as
+points, all at one size chosen from the largest number of points in a
+violin. The view is zoomed to the 1st to 99th percentile of each violin
+(`limits`); densities and boxes use all values. The comparison is
+descriptive: genes of one program are not independent of each other, so
+no p-value is drawn for program vs background.
+
+### Variants
+
+- `limits`
+- `flip` and `show.n`
+- `group.labels`
+
+`limits = NULL` shows every value; numbers or quantiles set either end,
+e.g. `c(-2, "q99")`:
+
+``` r
+
+plot_violin(
+    droplevels(fc_long[two_programs, ]),
+    value = "logFC",
+    group.by = "class",
+    split.by = "cell_type",
+    limits = NULL,
+    hline = 0,
+    cols = c("grey70", "#B5338A", "#2C5DA8")
+)
+```
+
+![](de-multi_files/figure-html/violin-limits-14.png)
+
+Violins along the rows, with the number of genes of each:
+
+``` r
+
+plot_violin(
+    droplevels(fc_long[two_programs, ]),
+    value = "logFC",
+    group.by = "class",
+    split.by = "cell_type",
+    flip = TRUE,
+    show.n = TRUE,
+    hline = 0,
+    points = FALSE,
+    cols = c("grey70", "#B5338A", "#2C5DA8")
+)
+```
+
+![](de-multi_files/figure-html/violin-flip-15.png)
+
+`"axis"` names each violin under it, in place of the legend:
+
+``` r
+
+plot_violin(
+    droplevels(fc_long[two_programs, ]),
+    value = "logFC",
+    group.by = "class",
+    split.by = "cell_type",
+    group.labels = "axis",
+    hline = 0,
+    cols = c("grey70", "#B5338A", "#2C5DA8")
+)
+```
+
+![](de-multi_files/figure-html/violin-axis-16.png)
+
+## Heatmap
+
+[`plot_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_heatmap.md)
+draws any matrix, or a long table, as tiles of a fixed size
+(`cell.width`, `cell.height`), in the order given: no clustering. Here
+the violins above become one number per program and cell type: the shift
+of the program’s median log2 fold change from the background’s median.
+
+``` r
+
+medians <- aggregate(logFC ~ cell_type + class, data = fc_long, FUN = median)
+background <- medians[medians$class == "Background", ]
+shift <- medians[medians$class != "Background", ]
+background_median <- background$logFC[match(shift$cell_type, background$cell_type)]
+shift$shift <- shift$logFC - background_median
+head(shift, 3)
+#>   cell_type          class    logFC    shift
+#> 7     CD4 T IFN-α response 2.489777 2.531231
+#> 8     CD8 T IFN-α response 2.248340 2.305924
+#> 9        NK IFN-α response 2.058381 2.115949
+
+plot_heatmap(
+    shift,
+    value = "shift",
+    feature.col = "class",
+    group.by = "cell_type",
+    italic.genes = FALSE,
+    fill.title = "Shift\n(median log2FC)"
+)
+```
+
+![](de-multi_files/figure-html/shift-17.png)
+
+In a long table, `feature.col` gives the rows (in the order of its
+factor levels), `group.by` the columns (each marked by its colour, as
+the comparisons of the dot plot), and `split.by`, when given, blocks of
+columns. Signed values get the diverging scale centred on 0, each side
+reaching its full colour at its own extreme; values that are all ≥ 0 a
+sequential one from 0.
+
+### Variants
+
+- A matrix, `marks` and `split.by`
+- Samples: `column.data` and `scale`
+- `flip`
+
+A matrix of genes × cell types (log2 fold changes), genes in blocks (a
+named list of `features`), significant results marked by `marks` (a
+logical matrix draws “\*” where TRUE; any text matrix works), cell types
+in blocks of their lineage from `column.data`. Genes not tested in a
+cell type are grey:
+
+``` r
+
+gene_ids <- unique(unlist(genes))
+de_matrix <- function(column) {
+    m <- vapply(
+        de,
+        function(t) t[match(gene_ids, symbol(rownames(t))), column],
+        numeric(length(gene_ids))
+    )
+    rownames(m) <- gene_ids
+    m
+}
+lfc <- de_matrix("logFC")
+fdr <- de_matrix("FDR")
+cell_types <- data.frame(lineage = lineage, row.names = names(lineage))
+plot_heatmap(
+    lfc,
+    features = genes,
+    column.data = cell_types,
+    split.by = "lineage",
+    marks = fdr < 0.05,
+    fill.title = "log2FC"
+)
+```
+
+![](de-multi_files/figure-html/heatmap-matrix-18.png)
+
+Genes across the 24 samples of bulk RNA-seq of macrophages ([Alasoo et
+al. 2018](https://doi.org/10.1038/s41588-018-0046-7); naive, IFN-γ,
+*Salmonella* and both, 6 donors): log2 CPM of the 6 most variable
+expressed genes of two Hallmark programs, z-scored per gene
+(`scale = "row"`). `column.data` holds a row per sample; `group.by`
+orders the columns by condition and marks them, with a legend:
+
+``` r
+
+mac <- docs_macrophage()
+log_cpm <- log2(t(t(mac$counts) / colSums(mac$counts)) * 1e6 + 1)
+# The most variable genes of a set among those expressed (mean log2 CPM > 2)
+top_variable <- function(genes, n = 6) {
+    genes <- intersect(genes, rownames(log_cpm))
+    genes <- genes[rowMeans(log_cpm[genes, ]) > 2]
+    v <- apply(log_cpm[genes, ], 1, stats::var)
+    names(sort(v, decreasing = TRUE))[seq_len(n)]
+}
+ifng <- top_variable(hallmark_sets$HALLMARK_INTERFERON_GAMMA_RESPONSE)
+tnfa <- top_variable(setdiff(hallmark_sets$HALLMARK_TNFA_SIGNALING_VIA_NFKB, ifng))
+plot_heatmap(
+    log_cpm,
+    features = list("IFN-γ response" = ifng, "TNF-α via NF-κB" = tnfa),
+    column.data = mac$samples,
+    group.by = "condition",
+    scale = "row"
+)
+```
+
+![](de-multi_files/figure-html/heatmap-samples-19.png)
+
+z-scores compare the samples within each gene, not genes with each
+other; `scale = "column"` z-scores each sample across the genes drawn.
+
+Features as columns, the columns of the data as rows:
+
+``` r
+
+plot_heatmap(
+    shift,
+    value = "shift",
+    feature.col = "class",
+    group.by = "cell_type",
+    italic.genes = FALSE,
+    fill.title = "Shift\n(median log2FC)",
+    flip = TRUE
+)
+```
+
+![](de-multi_files/figure-html/heatmap-flip-20.png)
+
 ## Quadrant plot
 
 The fold changes of two comparisons against each other. Genes
@@ -260,7 +539,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-13.png)
+![](de-multi_files/figure-html/quadrant-21.png)
 
 Most genes changed in both change in the same direction (top-right and
 bottom-left), and B cells respond to fewer genes, more weakly (the cloud
@@ -295,7 +574,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-color-by-14.png)
+![](de-multi_files/figure-html/quadrant-color-by-22.png)
 
 ``` r
 
@@ -309,7 +588,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-color-by-15.png)
+![](de-multi_files/figure-html/quadrant-color-by-23.png)
 
 A least-squares line of y on x, fitted on the genes of the correlation
 (`cor.on`), with a 95% band (`trend.interval`): “confidence” (default)
@@ -334,7 +613,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-trend-16.png)
+![](de-multi_files/figure-html/quadrant-trend-24.png)
 
 The comparisons can come from different experiments, tools or designs.
 Here, macrophages ([Alasoo et
@@ -365,7 +644,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-mac-17.png)
+![](de-multi_files/figure-html/quadrant-mac-25.png)
 
 With `color.by = "significance"`, colour only genes significant in both;
 correlation of the genes significant in either comparison:
@@ -384,7 +663,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-both-18.png)
+![](de-multi_files/figure-html/quadrant-both-26.png)
 
 ``` r
 
@@ -398,7 +677,7 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-selected-19.png)
+![](de-multi_files/figure-html/quadrant-selected-27.png)
 
 To compare RNA with chromatin (ATAC, ChIP, CUT&RUN), map the peaks of
 `de.y` to genes with `map.y` (e.g. from a ChIPseeker annotation); with
@@ -436,4 +715,4 @@ plot_fc_quadrant(
 )
 ```
 
-![](de-multi_files/figure-html/quadrant-peaks-20.png)
+![](de-multi_files/figure-html/quadrant-peaks-28.png)

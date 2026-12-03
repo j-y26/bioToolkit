@@ -1,5 +1,117 @@
 # Changelog
 
+## bioToolkit 1.5.0
+
+### Saving figures
+
+- [`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md)
+  also saves ComplexHeatmap figures: a
+  [`Heatmap()`](https://rdrr.io/pkg/ComplexHeatmap/man/Heatmap.html), an
+  `EnrichedHeatmap()`, several joined with `+`, or legends from
+  [`Legend()`](https://rdrr.io/pkg/ComplexHeatmap/man/Legend.html) /
+  [`packLegend()`](https://rdrr.io/pkg/ComplexHeatmap/man/packLegend.html).
+  The figure is drawn on the kind of device it is written with, measured
+  and written at that size (cairo, Arial, 1000 dpi, transparent
+  background, as ggplots). Arguments of
+  [`draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html)
+  go in the new `draw.args`.
+- New
+  [`save_figure_set()`](https://j-y26.github.io/bioToolkit/reference/save_figure_set.md):
+  writes a figure without its legend (`<path>.pdf` / `.png`) and with it
+  (`<path>_withLegend.pdf` / `.png`), and optionally the legend alone
+  (`<path>_legend.pdf` / `.png`), for ggplots, patchworks and
+  ComplexHeatmap figures (with a list of
+  [`Legend()`](https://rdrr.io/pkg/ComplexHeatmap/man/Legend.html)
+  objects packed side by side).
+
+### Genomic signal profiles
+
+- New
+  [`plot_profile_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_profile_heatmap.md):
+  profile heatmaps of a signal (ATAC, ChIP, CUT&RUN) around regions, one
+  per sample or condition, side by side, with the mean profile on top,
+  as deepTools `plotHeatmap`. Takes a named list of region x bin
+  matrices, plain (with `upstream` / `downstream` in bp, and `body.bins`
+  for scaled regions) or from
+  [`EnrichedHeatmap::normalizeToMatrix()`](https://rdrr.io/pkg/EnrichedHeatmap/man/normalizeToMatrix.html).
+  The panels share their row order (mean signal over all matrices by
+  default, or `row.order`), colour scale (0 to the 99th percentile by
+  default; diverging for signed values) and profile axis. `row.split`
+  draws groups of regions as blocks, with one profile line per group.
+  Heatmap bodies are rasterized at 1000 dpi. Returns a ComplexHeatmap
+  figure for
+  [`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md)
+  /
+  [`save_figure_set()`](https://j-y26.github.io/bioToolkit/reference/save_figure_set.md).
+- New
+  [`plot_profile()`](https://j-y26.github.io/bioToolkit/reference/plot_profile.md):
+  the mean profiles alone, one line per matrix, as deepTools
+  `plotProfile`; groups of regions as panels, optional standard error
+  band, fixed panel size and source data.
+
+### Distributions
+
+- New
+  [`plot_violin()`](https://j-y26.github.io/bioToolkit/reference/plot_violin.md):
+  violins of a numeric column of a long table, e.g. the log2 fold
+  changes of the genes of a few programs and of the background genes, by
+  cell type. `group.by` gives the violins compared and `split.by`
+  labelled blocks, as
+  [`VlnPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/VlnPlot_bioToolkit.md);
+  box and points are optional. `limits` zooms the view (default
+  `c("q1", "q99")`, taken per violin so that a small shifted group stays
+  in view; densities and boxes use all values), `hline` draws reference
+  lines and `show.n` the number of values per violin. The source data
+  are the rows drawn.
+- [`VlnPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/VlnPlot_bioToolkit.md)
+  names the groups in a colour legend by default (new
+  `group.labels = "legend"`; `"axis"` gives the former style, names
+  under the violins), with one legend for several features. Its default
+  `legend.position` is now NULL (“right” with the legend, “none” with
+  axis names).
+- [`VlnPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/VlnPlot_bioToolkit.md)
+  chooses the point size by default (`pt.size = NULL`): one size for the
+  whole plot, from the largest number of points in one violin
+  (`min(1, max(0.1, 6 / sqrt(n)))`; 0.15 at the default 1500 points).
+- Stacked
+  [`VlnPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/VlnPlot_bioToolkit.md)
+  panels are set apart (0.1 in between rows, 0.2 in between columns), so
+  that the tick labels of neighbouring panels no longer overlap; stacked
+  log axes get about 3 breaks, and stacked columns (`flip = TRUE`) are
+  0.8 in wide by default.
+
+### Heatmaps
+
+- New
+  [`plot_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_heatmap.md):
+  a heatmap of any numeric matrix (features x columns, e.g. genes x
+  samples) or long table (e.g. a score per program, cell type and
+  contrast), with fixed cell sizes (`cell.width`, `cell.height`). Rows
+  and columns are drawn in the order given (no clustering). `features`
+  as a named list draws blocks of rows; `group.by` marks the columns by
+  group (dot or strip, with a legend for a matrix) and `split.by`
+  arranges them in blocks, as
+  [`DotPlot_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/DotPlot_bioToolkit.md).
+  `scale` z-scores rows or columns (default `"none"`); signed values get
+  a diverging scale centred on 0. `marks` draws text on the tiles
+  (e.g. “*”; a logical matrix draws ”*” where TRUE). `flip` rotates the
+  heatmap, `x.angle` sets the angle of the labels below it.
+
+### Website
+
+- New guide “Genomic signal: profiles around regions” (simulated data):
+  [`plot_profile_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_profile_heatmap.md)
+  in every layout,
+  [`plot_profile()`](https://j-y26.github.io/bioToolkit/reference/plot_profile.md)
+  and saving.
+- The guide “Differential expression: many comparisons” shows
+  [`plot_violin()`](https://j-y26.github.io/bioToolkit/reference/plot_violin.md)
+  (fold changes of Hallmark programs against the background genes, per
+  cell type) and
+  [`plot_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_heatmap.md)
+  (program shifts as a long table, genes x cell types with significance
+  marks, genes across bulk RNA-seq samples).
+
 ## bioToolkit 1.4.2
 
 ### Enrichment

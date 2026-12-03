@@ -58,7 +58,17 @@
   comparisons](https://j-y26.github.io/bioToolkit/articles/de-multi.md):
 
   Compare DE results across cell types, treatments, time points or
-  assays: plot_multi_volcano(), plot_de_dots() and plot_fc_quadrant().
+  assays: plot_multi_volcano(), plot_de_dots(), plot_violin(),
+  plot_heatmap() and plot_fc_quadrant().
+
+### Genomic signal
+
+- [Genomic signal: profiles around
+  regions](https://j-y26.github.io/bioToolkit/articles/profiles.md):
+
+  ATAC, ChIP or CUT&RUN signal in bins around TSSs, peaks or scaled gene
+  bodies: plot_profile_heatmap() and plot_profile(), as deepTools
+  plotHeatmap and plotProfile.
 
 ### Gene sets
 

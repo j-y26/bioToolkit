@@ -7,7 +7,7 @@ one function matches the others:
 |----|----|
 | **Theme** | [`theme_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/theme_bioToolkit.md): 11 / 9 / 12 pt text, 1 pt axes, bold legend titles, transparent background |
 | **Size** | panels have a fixed size in inches (`panel.width`, `cell.width`, …), whatever the legend or number of groups |
-| **Saving** | [`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md) sizes the file to fit the plot; PDF (vector) or PNG at 1000 dpi |
+| **Saving** | [`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md) sizes the file to fit the plot (ggplot2 or ComplexHeatmap); PDF (vector) or PNG at 1000 dpi |
 | **Colours** | one `cols` argument: a palette name, or colours named by group / from low to high |
 | **Gene names** | in italics, symbols used as given (check the case for the organism) |
 | **Data** | [`export_source_data()`](https://j-y26.github.io/bioToolkit/reference/export_source_data.md) writes the table behind any plot |
@@ -288,6 +288,77 @@ leg <- extract_legend(p_cond)
 save_plot(p_cond + theme(legend.position = "none"), "umap.pdf")
 save_plot(leg, "umap_legend.pdf")
 ```
+
+[`save_figure_set()`](https://j-y26.github.io/bioToolkit/reference/save_figure_set.md)
+does this in one call: `<path>.pdf` / `.png` without the legend,
+`<path>_withLegend.pdf` / `.png` with it and, with `legend.file = TRUE`,
+the legend alone in `<path>_legend.pdf` / `.png`:
+
+``` r
+
+save_figure_set(p_cond, "figures/umap_condition", legend.file = TRUE)
+```
+
+## ComplexHeatmap figures
+
+[`save_plot()`](https://j-y26.github.io/bioToolkit/reference/save_plot.md)
+and
+[`save_figure_set()`](https://j-y26.github.io/bioToolkit/reference/save_figure_set.md)
+also take ComplexHeatmap figures: a
+[`Heatmap()`](https://rdrr.io/pkg/ComplexHeatmap/man/Heatmap.html), an
+`EnrichedHeatmap()`, several joined with `+`, or legends made with
+[`Legend()`](https://rdrr.io/pkg/ComplexHeatmap/man/Legend.html) /
+[`packLegend()`](https://rdrr.io/pkg/ComplexHeatmap/man/packLegend.html).
+The figure is drawn with
+[`draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html) on
+the kind of device it is written with, measured, and written at that
+size, with the same font, resolution and transparent background as the
+ggplots. Give the heatmap bodies an absolute `width` and `height` so
+that the file fits them; arguments of
+[`draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html) go
+in `draw.args`.
+
+``` r
+
+library(ComplexHeatmap)
+set.seed(1)
+z <- matrix(
+    rnorm(60),
+    nrow = 10,
+    dimnames = list(paste0("Gene", 1:10), paste0("S", 1:6))
+)
+z_cols <- circlize::colorRamp2(c(-2, 0, 2), c("#2166AC", "white", "#B2182B"))
+condition_cols <- c(WT = "grey40", KO = "#D55E00")
+ht <- Heatmap(
+    z,
+    name = "z",
+    col = z_cols,
+    top_annotation = HeatmapAnnotation(
+        condition = rep(c("WT", "KO"), 3),
+        col = list(condition = condition_cols),
+        show_legend = FALSE
+    ),
+    width = unit(1.5, "in"),
+    height = unit(2, "in"),
+    show_heatmap_legend = FALSE
+)
+save_plot(ht, "heatmap.pdf", draw.args = list(column_title = "Program genes"))
+
+# Legends built once, drawn side by side in the "_withLegend" version
+legends <- list(
+    Legend(col_fun = z_cols, title = "z"),
+    Legend(
+        labels = names(condition_cols),
+        legend_gp = gpar(fill = condition_cols),
+        title = "Condition"
+    )
+)
+save_figure_set(ht, "figures/heatmap", legends = legends, legend.file = TRUE)
+```
+
+With `legends`, build the heatmap without its own legends
+(`show_heatmap_legend = FALSE`, and `show_legend = FALSE` in its
+annotations), or they are drawn as well.
 
 ## Source data
 

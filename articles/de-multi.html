@@ -12,8 +12,8 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Differential expression: many comparisons">
-<meta name="description" content="Compare DE results across cell types, treatments, time points or assays: plot_multi_volcano(), plot_de_dots() and plot_fc_quadrant().">
-<meta property="og:description" content="Compare DE results across cell types, treatments, time points or assays: plot_multi_volcano(), plot_de_dots() and plot_fc_quadrant().">
+<meta name="description" content="Compare DE results across cell types, treatments, time points or assays: plot_multi_volcano(), plot_de_dots(), plot_violin(), plot_heatmap() and plot_fc_quadrant().">
+<meta property="og:description" content="Compare DE results across cell types, treatments, time points or assays: plot_multi_volcano(), plot_de_dots(), plot_violin(), plot_heatmap() and plot_fc_quadrant().">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,9 @@
     <li><a class="dropdown-item" href="../articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="../articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="../articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="../articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="../articles/enrichment.html">Gene-set enrichment</a></li>
@@ -95,7 +98,8 @@
     
     
 <p><strong>Question:</strong> across several comparisons, how many genes
-change, which genes change where, and do two comparisons agree?</p>
+change, which genes and gene programs change where, and do two
+comparisons agree?</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -119,16 +123,30 @@ change, which genes change where, and do two comparisons agree?</p>
 <td>specific genes across comparisons</td>
 </tr>
 <tr class="odd">
+<td><code><a href="../reference/plot_violin.html">plot_violin()</a></code></td>
+<td>the fold changes of gene groups (programs and the background), per
+comparison</td>
+<td>whether a whole program shifts</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/plot_heatmap.html">plot_heatmap()</a></code></td>
+<td>any matrix or long table as tiles</td>
+<td>one number per program (or gene) and comparison; genes across
+samples</td>
+</tr>
+<tr class="odd">
 <td><code><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant()</a></code></td>
 <td>fold changes of one comparison against another</td>
 <td>whether two responses agree</td>
 </tr>
 </tbody>
 </table>
-<p>All three read their input with <code><a href="../reference/standardize_de.html">standardize_de()</a></code> (see <a href="de-single.html">DE: one comparison</a>): a <strong>named
-list</strong> of DE tables (names are the comparisons), or one long
-table with a comparison column (<code>comparison.col</code>,
-e.g. <code>"cluster"</code> for
+<p><code><a href="../reference/plot_multi_volcano.html">plot_multi_volcano()</a></code>, <code><a href="../reference/plot_de_dots.html">plot_de_dots()</a></code> and
+<code><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant()</a></code> read their input with
+<code><a href="../reference/standardize_de.html">standardize_de()</a></code> (see <a href="de-single.html">DE: one
+comparison</a>): a <strong>named list</strong> of DE tables (names are
+the comparisons), or one long table with a comparison column
+(<code>comparison.col</code>, e.g. <code>"cluster"</code> for
 <code><a href="https://satijalab.org/seurat/reference/FindAllMarkers.html" class="external-link">Seurat::FindAllMarkers()</a></code>).</p>
 <p>As in the single-cell plots, the comparisons play the part of
 <code>group.by</code> (the units compared, marked by their colour) and
@@ -351,6 +369,272 @@ genes as rows, comparisons as columns marked by colour strips:</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="gene-programs-fold-change-distributions">Gene programs: fold-change distributions<a class="anchor" aria-label="anchor" href="#gene-programs-fold-change-distributions"></a>
+</h2>
+<p>Does a whole program of genes move, and is the shift larger in some
+cell types? <code><a href="../reference/plot_violin.html">plot_violin()</a></code> draws a numeric column of any
+long table: here the log2 fold changes of the genes of two MSigDB
+Hallmark programs, and of the background (tested genes in none of the
+programs below), in each cell type. <code>group.by</code> gives the
+violins compared (filled by colour, named in the legend),
+<code>split.by</code> the labelled blocks.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Symbols shared by several genes carry their Ensembl ID ("CCL5_ENSG...")</span></span>
+<span><span class="va">symbol</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"_ENSG[0-9]+$"</span>, <span class="st">""</span>, <span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">hallmark</span> <span class="op">&lt;-</span> <span class="fu">docs_hallmark</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">hallmark_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">hallmark</span><span class="op">$</span><span class="va">gene_symbol</span>, <span class="va">hallmark</span><span class="op">$</span><span class="va">gs_name</span><span class="op">)</span></span>
+<span><span class="va">programs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"IFN-α response"</span> <span class="op">=</span> <span class="st">"HALLMARK_INTERFERON_ALPHA_RESPONSE"</span>,</span>
+<span>    <span class="st">"IFN-γ response"</span> <span class="op">=</span> <span class="st">"HALLMARK_INTERFERON_GAMMA_RESPONSE"</span>,</span>
+<span>    <span class="st">"Inflammatory response"</span> <span class="op">=</span> <span class="st">"HALLMARK_INFLAMMATORY_RESPONSE"</span>,</span>
+<span>    <span class="st">"TNF-α via NF-κB"</span> <span class="op">=</span> <span class="st">"HALLMARK_TNFA_SIGNALING_VIA_NFKB"</span>,</span>
+<span>    <span class="st">"IL-6 / JAK / STAT3"</span> <span class="op">=</span> <span class="st">"HALLMARK_IL6_JAK_STAT3_SIGNALING"</span>,</span>
+<span>    <span class="st">"Oxidative phosphorylation"</span> <span class="op">=</span> <span class="st">"HALLMARK_OXIDATIVE_PHOSPHORYLATION"</span>,</span>
+<span>    <span class="st">"MYC targets V1"</span> <span class="op">=</span> <span class="st">"HALLMARK_MYC_TARGETS_V1"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">program_genes</span> <span class="op">&lt;-</span> <span class="va">hallmark_sets</span><span class="op">[</span><span class="va">programs</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">program_genes</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">programs</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Long table: one row per gene and class in each cell type (a gene in two</span></span>
+<span><span class="co"># programs is in both)</span></span>
+<span><span class="va">fc_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">ct</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">de</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">gene</span> <span class="op">&lt;-</span> <span class="fu">symbol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">de</span><span class="op">[[</span><span class="va">ct</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">logfc</span> <span class="op">&lt;-</span> <span class="va">de</span><span class="op">[[</span><span class="va">ct</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">logFC</span></span>
+<span>    <span class="va">background</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="op">(</span><span class="va">gene</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">program_genes</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">fc_rows</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">fc_rows</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        cell_type <span class="op">=</span> <span class="va">ct</span>,</span>
+<span>        class <span class="op">=</span> <span class="st">"Background"</span>,</span>
+<span>        gene <span class="op">=</span> <span class="va">gene</span><span class="op">[</span><span class="va">background</span><span class="op">]</span>,</span>
+<span>        logFC <span class="op">=</span> <span class="va">logfc</span><span class="op">[</span><span class="va">background</span><span class="op">]</span></span>
+<span>    <span class="op">)</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">p</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">program_genes</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="va">hit</span> <span class="op">&lt;-</span> <span class="va">gene</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">program_genes</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span></span>
+<span>        <span class="va">fc_rows</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">fc_rows</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>            cell_type <span class="op">=</span> <span class="va">ct</span>,</span>
+<span>            class <span class="op">=</span> <span class="va">p</span>,</span>
+<span>            gene <span class="op">=</span> <span class="va">gene</span><span class="op">[</span><span class="va">hit</span><span class="op">]</span>,</span>
+<span>            logFC <span class="op">=</span> <span class="va">logfc</span><span class="op">[</span><span class="va">hit</span><span class="op">]</span></span>
+<span>        <span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">fc_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">fc_rows</span><span class="op">)</span></span>
+<span><span class="va">fc_long</span><span class="op">$</span><span class="va">cell_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">fc_long</span><span class="op">$</span><span class="va">cell_type</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">de</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fc_long</span><span class="op">$</span><span class="va">class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">fc_long</span><span class="op">$</span><span class="va">class</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Background"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">programs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shown</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Background"</span>, <span class="st">"IFN-α response"</span>, <span class="st">"Oxidative phosphorylation"</span><span class="op">)</span></span>
+<span><span class="va">two_programs</span> <span class="op">&lt;-</span> <span class="va">fc_long</span><span class="op">$</span><span class="va">class</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">shown</span></span>
+<span><span class="fu"><a href="../reference/plot_violin.html">plot_violin</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="va">fc_long</span><span class="op">[</span><span class="va">two_programs</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="st">"logFC"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"class"</span>,</span>
+<span>    split.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    hline <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey70"</span>, <span class="st">"#B5338A"</span>, <span class="st">"#2C5DA8"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/violin-13.png" class="r-plt" alt="" width="858" style="display: block; margin: auto;"></p>
+<p>The interferon-α response genes are shifted up in every cell type,
+most in CD14 monocytes; oxidative phosphorylation genes sit on the
+background, a little below it in the monocytes. A box marks the median
+and quartiles, and up to <code>pt.n</code> genes per violin (1,500) are
+drawn as points, all at one size chosen from the largest number of
+points in a violin. The view is zoomed to the 1st to 99th percentile of
+each violin (<code>limits</code>); densities and boxes use all values.
+The comparison is descriptive: genes of one program are not independent
+of each other, so no p-value is drawn for program vs background.</p>
+<div class="section level3 tabset tabset-pills">
+<h3 class="tabset tabset-pills" id="variants-2">Variants<a class="anchor" aria-label="anchor" href="#variants-2"></a>
+</h3>
+
+
+
+<ul class="nav nav-pills" id="variants-2" role="tablist">
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#limits" id="limits-tab" type="button" role="tab" aria-controls="limits" aria-selected="true" class="active nav-link"><code>limits</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#flip-and-show-n" id="flip-and-show-n-tab" type="button" role="tab" aria-controls="flip-and-show-n" aria-selected="false" class="nav-link"><code>flip</code> and <code>show.n</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#group-labels" id="group-labels-tab" type="button" role="tab" aria-controls="group-labels" aria-selected="false" class="nav-link"><code>group.labels</code></button></li>
+</ul>
+<div class="tab-content">
+<div class="active  tab-pane" id="limits" role="tabpanel" aria-labelledby="limits-tab">
+
+<p><code>limits = NULL</code> shows every value; numbers or quantiles
+set either end, e.g. <code>c(-2, "q99")</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_violin.html">plot_violin</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="va">fc_long</span><span class="op">[</span><span class="va">two_programs</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="st">"logFC"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"class"</span>,</span>
+<span>    split.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    limits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>    hline <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey70"</span>, <span class="st">"#B5338A"</span>, <span class="st">"#2C5DA8"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/violin-limits-14.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
+</div>
+<div class="tab-pane" id="flip-and-show-n" role="tabpanel" aria-labelledby="flip-and-show-n-tab">
+
+<p>Violins along the rows, with the number of genes of each:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_violin.html">plot_violin</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="va">fc_long</span><span class="op">[</span><span class="va">two_programs</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="st">"logFC"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"class"</span>,</span>
+<span>    split.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    flip <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    show.n <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    hline <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    points <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey70"</span>, <span class="st">"#B5338A"</span>, <span class="st">"#2C5DA8"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/violin-flip-15.png" class="r-plt" alt="" width="434" style="display: block; margin: auto;"></p>
+</div>
+<div class="tab-pane" id="group-labels" role="tabpanel" aria-labelledby="group-labels-tab">
+
+<p><code>"axis"</code> names each violin under it, in place of the
+legend:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_violin.html">plot_violin</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="va">fc_long</span><span class="op">[</span><span class="va">two_programs</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="st">"logFC"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"class"</span>,</span>
+<span>    split.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    group.labels <span class="op">=</span> <span class="st">"axis"</span>,</span>
+<span>    hline <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey70"</span>, <span class="st">"#B5338A"</span>, <span class="st">"#2C5DA8"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/violin-axis-16.png" class="r-plt" alt="" width="689" style="display: block; margin: auto;"></p>
+</div>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="heatmap">Heatmap<a class="anchor" aria-label="anchor" href="#heatmap"></a>
+</h2>
+<p><code><a href="../reference/plot_heatmap.html">plot_heatmap()</a></code> draws any matrix, or a long table, as
+tiles of a fixed size (<code>cell.width</code>,
+<code>cell.height</code>), in the order given: no clustering. Here the
+violins above become one number per program and cell type: the shift of
+the program’s median log2 fold change from the background’s median.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">medians</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">logFC</span> <span class="op">~</span> <span class="va">cell_type</span> <span class="op">+</span> <span class="va">class</span>, data <span class="op">=</span> <span class="va">fc_long</span>, FUN <span class="op">=</span> <span class="va">median</span><span class="op">)</span></span>
+<span><span class="va">background</span> <span class="op">&lt;-</span> <span class="va">medians</span><span class="op">[</span><span class="va">medians</span><span class="op">$</span><span class="va">class</span> <span class="op">==</span> <span class="st">"Background"</span>, <span class="op">]</span></span>
+<span><span class="va">shift</span> <span class="op">&lt;-</span> <span class="va">medians</span><span class="op">[</span><span class="va">medians</span><span class="op">$</span><span class="va">class</span> <span class="op">!=</span> <span class="st">"Background"</span>, <span class="op">]</span></span>
+<span><span class="va">background_median</span> <span class="op">&lt;-</span> <span class="va">background</span><span class="op">$</span><span class="va">logFC</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">shift</span><span class="op">$</span><span class="va">cell_type</span>, <span class="va">background</span><span class="op">$</span><span class="va">cell_type</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">shift</span><span class="op">$</span><span class="va">shift</span> <span class="op">&lt;-</span> <span class="va">shift</span><span class="op">$</span><span class="va">logFC</span> <span class="op">-</span> <span class="va">background_median</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">shift</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   cell_type          class    logFC    shift</span></span>
+<span><span class="co">#&gt; 7     CD4 T IFN-α response 2.489777 2.531231</span></span>
+<span><span class="co">#&gt; 8     CD8 T IFN-α response 2.248340 2.305924</span></span>
+<span><span class="co">#&gt; 9        NK IFN-α response 2.058381 2.115949</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/plot_heatmap.html">plot_heatmap</a></span><span class="op">(</span></span>
+<span>    <span class="va">shift</span>,</span>
+<span>    value <span class="op">=</span> <span class="st">"shift"</span>,</span>
+<span>    feature.col <span class="op">=</span> <span class="st">"class"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    italic.genes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    fill.title <span class="op">=</span> <span class="st">"Shift\n(median log2FC)"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/shift-17.png" class="r-plt" alt="" width="376" style="display: block; margin: auto;"></p>
+<p>In a long table, <code>feature.col</code> gives the rows (in the
+order of its factor levels), <code>group.by</code> the columns (each
+marked by its colour, as the comparisons of the dot plot), and
+<code>split.by</code>, when given, blocks of columns. Signed values get
+the diverging scale centred on 0, each side reaching its full colour at
+its own extreme; values that are all ≥ 0 a sequential one from 0.</p>
+<div class="section level3 tabset tabset-pills">
+<h3 class="tabset tabset-pills" id="variants-3">Variants<a class="anchor" aria-label="anchor" href="#variants-3"></a>
+</h3>
+
+
+
+<ul class="nav nav-pills" id="variants-3" role="tablist">
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#a-matrix-marks-and-split-by" id="a-matrix-marks-and-split-by-tab" type="button" role="tab" aria-controls="a-matrix-marks-and-split-by" aria-selected="true" class="active nav-link">A matrix, <code>marks</code> and <code>split.by</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#samples-column-data-and-scale" id="samples-column-data-and-scale-tab" type="button" role="tab" aria-controls="samples-column-data-and-scale" aria-selected="false" class="nav-link">Samples: <code>column.data</code> and <code>scale</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#flip-1" id="flip-1-tab" type="button" role="tab" aria-controls="flip-1" aria-selected="false" class="nav-link"><code>flip</code></button></li>
+</ul>
+<div class="tab-content">
+<div class="active  tab-pane" id="a-matrix-marks-and-split-by" role="tabpanel" aria-labelledby="a-matrix-marks-and-split-by-tab">
+
+<p>A matrix of genes × cell types (log2 fold changes), genes in blocks
+(a named list of <code>features</code>), significant results marked by
+<code>marks</code> (a logical matrix draws “*” where TRUE; any text
+matrix works), cell types in blocks of their lineage from
+<code>column.data</code>. Genes not tested in a cell type are grey:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gene_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">genes</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">de_matrix</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">column</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
+<span>        <span class="va">de</span>,</span>
+<span>        <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="va">t</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">gene_ids</span>, <span class="fu">symbol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">column</span><span class="op">]</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">gene_ids</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">gene_ids</span></span>
+<span>    <span class="va">m</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">lfc</span> <span class="op">&lt;-</span> <span class="fu">de_matrix</span><span class="op">(</span><span class="st">"logFC"</span><span class="op">)</span></span>
+<span><span class="va">fdr</span> <span class="op">&lt;-</span> <span class="fu">de_matrix</span><span class="op">(</span><span class="st">"FDR"</span><span class="op">)</span></span>
+<span><span class="va">cell_types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lineage <span class="op">=</span> <span class="va">lineage</span>, row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lineage</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_heatmap.html">plot_heatmap</a></span><span class="op">(</span></span>
+<span>    <span class="va">lfc</span>,</span>
+<span>    features <span class="op">=</span> <span class="va">genes</span>,</span>
+<span>    column.data <span class="op">=</span> <span class="va">cell_types</span>,</span>
+<span>    split.by <span class="op">=</span> <span class="st">"lineage"</span>,</span>
+<span>    marks <span class="op">=</span> <span class="va">fdr</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
+<span>    fill.title <span class="op">=</span> <span class="st">"log2FC"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/heatmap-matrix-18.png" class="r-plt" alt="" width="358" style="display: block; margin: auto;"></p>
+</div>
+<div class="tab-pane" id="samples-column-data-and-scale" role="tabpanel" aria-labelledby="samples-column-data-and-scale-tab">
+
+<p>Genes across the 24 samples of bulk RNA-seq of macrophages (<a href="https://doi.org/10.1038/s41588-018-0046-7" class="external-link">Alasoo et al. 2018</a>;
+naive, IFN-γ, <em>Salmonella</em> and both, 6 donors): log2 CPM of the 6
+most variable expressed genes of two Hallmark programs, z-scored per
+gene (<code>scale = "row"</code>). <code>column.data</code> holds a row
+per sample; <code>group.by</code> orders the columns by condition and
+marks them, with a legend:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mac</span> <span class="op">&lt;-</span> <span class="fu">docs_macrophage</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">log_cpm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">mac</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">mac</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e6</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co"># The most variable genes of a set among those expressed (mean log2 CPM &gt; 2)</span></span>
+<span><span class="va">top_variable</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">genes</span>, <span class="va">n</span> <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">genes</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">log_cpm</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">genes</span> <span class="op">&lt;-</span> <span class="va">genes</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">log_cpm</span><span class="op">[</span><span class="va">genes</span>, <span class="op">]</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">2</span><span class="op">]</span></span>
+<span>    <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">log_cpm</span><span class="op">[</span><span class="va">genes</span>, <span class="op">]</span>, <span class="fl">1</span>, <span class="fu">stats</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">v</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">ifng</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/top_variable.html">top_variable</a></span><span class="op">(</span><span class="va">hallmark_sets</span><span class="op">$</span><span class="va">HALLMARK_INTERFERON_GAMMA_RESPONSE</span><span class="op">)</span></span>
+<span><span class="va">tnfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/top_variable.html">top_variable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">hallmark_sets</span><span class="op">$</span><span class="va">HALLMARK_TNFA_SIGNALING_VIA_NFKB</span>, <span class="va">ifng</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_heatmap.html">plot_heatmap</a></span><span class="op">(</span></span>
+<span>    <span class="va">log_cpm</span>,</span>
+<span>    features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"IFN-γ response"</span> <span class="op">=</span> <span class="va">ifng</span>, <span class="st">"TNF-α via NF-κB"</span> <span class="op">=</span> <span class="va">tnfa</span><span class="op">)</span>,</span>
+<span>    column.data <span class="op">=</span> <span class="va">mac</span><span class="op">$</span><span class="va">samples</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"condition"</span>,</span>
+<span>    scale <span class="op">=</span> <span class="st">"row"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/heatmap-samples-19.png" class="r-plt" alt="" width="696" style="display: block; margin: auto;"></p>
+<p>z-scores compare the samples within each gene, not genes with each
+other; <code>scale = "column"</code> z-scores each sample across the
+genes drawn.</p>
+</div>
+<div class="tab-pane" id="flip-1" role="tabpanel" aria-labelledby="flip-1-tab">
+
+<p>Features as columns, the columns of the data as rows:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_heatmap.html">plot_heatmap</a></span><span class="op">(</span></span>
+<span>    <span class="va">shift</span>,</span>
+<span>    value <span class="op">=</span> <span class="st">"shift"</span>,</span>
+<span>    feature.col <span class="op">=</span> <span class="st">"class"</span>,</span>
+<span>    group.by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
+<span>    italic.genes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    fill.title <span class="op">=</span> <span class="st">"Shift\n(median log2FC)"</span>,</span>
+<span>    flip <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="de-multi_files/figure-html/heatmap-flip-20.png" class="r-plt" alt="" width="362" style="display: block; margin: auto;"></p>
+</div>
+</div>
+</div>
+</div>
+<div class="section level2">
 <h2 id="quadrant-plot">Quadrant plot<a class="anchor" aria-label="anchor" href="#quadrant-plot"></a>
 </h2>
 <p>The fold changes of two comparisons against each other. Genes
@@ -359,7 +643,7 @@ consistently up, consistently down, or in opposite directions
 (inconsistent); all others are grey. Counts of these genes in each
 quadrant, and the correlation of the fold changes above the panel. Do
 monocytes and B cells respond to IFN-β with the same genes?</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant</a></span><span class="op">(</span></span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"B"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -367,14 +651,14 @@ monocytes and B cells respond to IFN-β with the same genes?</p>
 <span>    name.y <span class="op">=</span> <span class="st">"B"</span>,</span>
 <span>    label.n <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-13.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-21.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
 <p>Most genes changed in both change in the same direction (top-right
 and bottom-left), and B cells respond to fewer genes, more weakly (the
 cloud lies below the diagonal on the right). “Consistent” needs
 significance in both comparisons: a gene significant in one only is
 among the others, whatever its sign in the other.</p>
 <div class="section level3 tabset tabset-pills">
-<h3 class="tabset tabset-pills" id="variants-2">Variants<a class="anchor" aria-label="anchor" href="#variants-2"></a>
+<h3 class="tabset tabset-pills" id="variants-4">Variants<a class="anchor" aria-label="anchor" href="#variants-4"></a>
 </h3>
 
 
@@ -382,7 +666,7 @@ among the others, whatever its sign in the other.</p>
 
 
 
-<ul class="nav nav-pills" id="variants-2" role="tablist">
+<ul class="nav nav-pills" id="variants-4" role="tablist">
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#color-by-1" id="color-by-1-tab" type="button" role="tab" aria-controls="color-by-1" aria-selected="true" class="active nav-link"><code>color.by</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#trend" id="trend-tab" type="button" role="tab" aria-controls="trend" aria-selected="false" class="nav-link"><code>trend</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#two-treatments" id="two-treatments-tab" type="button" role="tab" aria-controls="two-treatments" aria-selected="false" class="nav-link">Two treatments</button></li>
@@ -399,7 +683,7 @@ only the top-right and bottom-left are counted).
 <code>color.by = "significance"</code> colours where each gene is
 significant: in both (same or opposite direction), in one only, or in
 neither.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant</a></span><span class="op">(</span></span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"B"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -408,8 +692,8 @@ neither.</p>
 <span>    color.by <span class="op">=</span> <span class="st">"direction"</span>,</span>
 <span>    label <span class="op">=</span> <span class="st">"none"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-color-by-14.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p><img src="de-multi_files/figure-html/quadrant-color-by-22.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant</a></span><span class="op">(</span></span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"B"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -418,7 +702,7 @@ neither.</p>
 <span>    color.by <span class="op">=</span> <span class="st">"significance"</span>,</span>
 <span>    label <span class="op">=</span> <span class="st">"none"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-color-by-15.png" class="r-plt" alt="" width="498" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-color-by-23.png" class="r-plt" alt="" width="498" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="trend" role="tabpanel" aria-labelledby="trend-tab">
 
@@ -431,7 +715,7 @@ genes are expected to fall around the line. Both fold changes are noisy
 estimates, which biases a least-squares slope toward 0 (regression
 dilution): the line shows the trend, but its slope is not the ratio of
 the two responses.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant</a></span><span class="op">(</span></span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"B"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -442,7 +726,7 @@ the two responses.</p>
 <span>    trend.interval <span class="op">=</span> <span class="st">"prediction"</span>,</span>
 <span>    label <span class="op">=</span> <span class="st">"none"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-trend-16.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-trend-24.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="two-treatments" role="tabpanel" aria-labelledby="two-treatments-tab">
 
@@ -453,7 +737,7 @@ naive, paired by donor. Fold change cutoffs are set per comparison
 (<code>logfc.cutoff.x</code>, <code>logfc.cutoff.y</code>; likewise
 <code>padj.cutoff.x</code>, <code>padj.cutoff.y</code>) and drawn as
 thin dashed lines:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mac</span> <span class="op">&lt;-</span> <span class="fu">docs_macrophage</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/filter_low_expression_genes.html">filter_low_expression_genes</a></span><span class="op">(</span><span class="va">mac</span><span class="op">$</span><span class="va">counts</span>, min_group_size <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu">edgeR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/edgeR/man/calcNormFactors.html" class="external-link">normLibSizes</a></span><span class="op">(</span><span class="fu">edgeR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/edgeR/man/DGEList.html" class="external-link">DGEList</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span></span>
@@ -471,14 +755,14 @@ thin dashed lines:</p>
 <span>    logfc.cutoff.x <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>    logfc.cutoff.y <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-mac-17.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-mac-25.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="categories-and-cor-on" role="tabpanel" aria-labelledby="categories-and-cor-on-tab">
 
 <p>With <code>color.by = "significance"</code>, colour only genes
 significant in both; correlation of the genes significant in either
 comparison:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant</a></span><span class="op">(</span></span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD4 T"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -489,11 +773,11 @@ comparison:</p>
 <span>    cor.on <span class="op">=</span> <span class="st">"significant"</span>,</span>
 <span>    correlation <span class="op">=</span> <span class="st">"pearson"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-both-18.png" class="r-plt" alt="" width="498" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-both-26.png" class="r-plt" alt="" width="498" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="label-selected" role="tabpanel" aria-labelledby="label-selected-tab">
 
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fc_quadrant.html">plot_fc_quadrant</a></span><span class="op">(</span></span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">de</span><span class="op">[[</span><span class="st">"B"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -502,7 +786,7 @@ comparison:</p>
 <span>    label <span class="op">=</span> <span class="st">"selected"</span>,</span>
 <span>    label.features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ISG15"</span>, <span class="st">"CXCL10"</span>, <span class="st">"IFIT1"</span>, <span class="st">"MX1"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-selected-19.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-selected-27.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="peaks-to-genes-map-y" role="tabpanel" aria-labelledby="peaks-to-genes-map-y-tab">
 
@@ -512,7 +796,7 @@ ChIPseeker annotation); with several peaks per gene, the most
 significant one is used (<code>map.summary</code>). The peak table below
 is <strong>simulated</strong> from the monocyte RNA fold changes, only
 to show the input format:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rna</span> <span class="op">&lt;-</span> <span class="va">de</span><span class="op">[[</span><span class="st">"CD14 Mono"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">genes_with_peaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">rna</span><span class="op">)</span>, <span class="fl">3000</span><span class="op">)</span></span>
@@ -539,7 +823,7 @@ to show the input format:</p>
 <span>    name.y <span class="op">=</span> <span class="st">"ATAC (simulated)"</span>,</span>
 <span>    map.y <span class="op">=</span> <span class="va">peak_to_gene</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="de-multi_files/figure-html/quadrant-peaks-20.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
+<p><img src="de-multi_files/figure-html/quadrant-peaks-28.png" class="r-plt" alt="" width="485" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>

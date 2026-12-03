@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,9 @@
     <li><a class="dropdown-item" href="articles/bulk-samples.html">Bulk RNA-seq: samples and structure</a></li>
     <li><a class="dropdown-item" href="articles/de-single.html">DE: one comparison</a></li>
     <li><a class="dropdown-item" href="articles/de-multi.html">DE: many comparisons</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Genomic signal</h6></li>
+    <li><a class="dropdown-item" href="articles/profiles.html">Profiles around regions</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Gene sets</h6></li>
     <li><a class="dropdown-item" href="articles/enrichment.html">Gene-set enrichment</a></li>
@@ -99,7 +102,7 @@
 <div class="bt-cards">
 <div class="bt-card">
 <p><a href="articles/figures.html"><strong>Figure essentials and colours</strong></a></p>
-<p>Theme, fixed panel sizes, saving to PDF / PNG, legends as files, source data, palettes (<a href="articles/palettes.html">all palettes</a>).</p>
+<p>Theme, fixed panel sizes, saving to PDF / PNG (also ComplexHeatmap figures), legends as files, source data, palettes (<a href="articles/palettes.html">all palettes</a>).</p>
 <p><code><a href="reference/save_plot.html">save_plot()</a></code> <code><a href="reference/theme_bioToolkit.html">theme_bioToolkit()</a></code> <code><a href="reference/extract_legend.html">extract_legend()</a></code> <code><a href="reference/bt_palette.html">bt_palette()</a></code></p>
 </div>
 <div class="bt-card">
@@ -129,8 +132,13 @@
 </div>
 <div class="bt-card">
 <p><a href="articles/de-multi.html"><strong>Differential expression: many comparisons</strong></a></p>
-<p>DE across cell types, treatments or assays, and whether two responses agree.</p>
-<p><code><a href="reference/plot_multi_volcano.html">plot_multi_volcano()</a></code> <code><a href="reference/plot_de_dots.html">plot_de_dots()</a></code> <code><a href="reference/plot_fc_quadrant.html">plot_fc_quadrant()</a></code></p>
+<p>DE across cell types, treatments or assays: genes and gene programs, any matrix as a heatmap, and whether two responses agree.</p>
+<p><code><a href="reference/plot_multi_volcano.html">plot_multi_volcano()</a></code> <code><a href="reference/plot_de_dots.html">plot_de_dots()</a></code> <code><a href="reference/plot_violin.html">plot_violin()</a></code> <code><a href="reference/plot_heatmap.html">plot_heatmap()</a></code> <code><a href="reference/plot_fc_quadrant.html">plot_fc_quadrant()</a></code></p>
+</div>
+<div class="bt-card">
+<p><a href="articles/profiles.html"><strong>Genomic signal: profiles around regions</strong></a></p>
+<p>ATAC, ChIP or CUT&amp;RUN signal around TSSs, peaks or gene bodies, as deepTools plotHeatmap and plotProfile.</p>
+<p><code><a href="reference/plot_profile_heatmap.html">plot_profile_heatmap()</a></code> <code><a href="reference/plot_profile.html">plot_profile()</a></code></p>
 </div>
 <div class="bt-card">
 <p><a href="articles/enrichment.html"><strong>Gene-set enrichment</strong></a></p>
