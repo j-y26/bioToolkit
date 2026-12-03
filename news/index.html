@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,6 +63,20 @@
       <small>Source: <a href="https://github.com/j-y26/bioToolkit/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.1" id="biotoolkit-151">bioToolkit 1.5.1<a class="anchor" aria-label="anchor" href="#biotoolkit-151"></a></h2>
+<div class="section level3">
+<h3 id="labels-1-5-1">Labels<a class="anchor" aria-label="anchor" href="#labels-1-5-1"></a></h3>
+<ul><li>Labels read a small markup, so that part of a label can be set in italics (a gene in a genotype or condition), in bold, or raised / lowered: <code>*italic*</code>, <code>**bold**</code>, <code>^superscript^</code>, <code>~subscript~</code>, e.g. <code>"*Gene1*^fl/fl^; *Gene2*-Cre"</code>. Every plot reads it in the names it draws from your data: groups, samples, conditions and comparisons on the axes, in legends, panel strips and labels on the plot, and in titles given as arguments. Labels without a complete pair of markers are drawn as before.</li>
+<li>New <code><a href="../reference/rich_labels.html">rich_labels()</a></code>: the same markup for the scales of any ggplot. <code><a href="../reference/italic_labels.html">italic_labels()</a></code> also reads it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="legends-1-5-1">Legends<a class="anchor" aria-label="anchor" href="#legends-1-5-1"></a></h3>
+<ul><li>New <code><a href="../reference/save_legend.html">save_legend()</a></code>: saves the legend of a figure on its own, as <code>&lt;path&gt;/&lt;name&gt;.pdf</code> / <code>.png</code>, for figures that share one legend; with <code>ncol</code>, one version per number of columns (<code>&lt;name&gt;_ncol2</code>, …).</li>
+<li>
+<code><a href="../reference/extract_legend.html">extract_legend()</a></code> gains <code>ncol</code> (keys of legends of groups in columns, keeping their other settings) and takes ComplexHeatmap figures (e.g. from <code><a href="../reference/plot_profile_heatmap.html">plot_profile_heatmap()</a></code>), giving the legends <code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw()</a></code> shows beside them.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.5.0" id="biotoolkit-150">bioToolkit 1.5.0<a class="anchor" aria-label="anchor" href="#biotoolkit-150"></a></h2>
 <div class="section level3">

@@ -142,7 +142,8 @@ index](https://j-y26.github.io/bioToolkit/reference/index.md).
 
 Shared by every plot: the theme, fixed panel sizes, saving to PDF and
 PNG (ggplot2 and ComplexHeatmap), legends as separate files, the data
-behind a plot, italic gene names. Guide: [Figure essentials and
+behind a plot, italic gene names and markup in labels. Guide: [Figure
+essentials and
 colours](https://j-y26.github.io/bioToolkit/articles/figures.md).
 
 - [`theme_bioToolkit()`](https://j-y26.github.io/bioToolkit/reference/theme_bioToolkit.md)
@@ -156,10 +157,14 @@ colours](https://j-y26.github.io/bioToolkit/articles/figures.md).
 - [`extract_legend()`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
   [`print(`*`<bt_legend>`*`)`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
   : Extract the legend of a plot
+- [`save_legend()`](https://j-y26.github.io/bioToolkit/reference/save_legend.md)
+  : Save the legend of a plot
 - [`export_source_data()`](https://j-y26.github.io/bioToolkit/reference/export_source_data.md)
   : Export the data behind a plot
 - [`italic_labels()`](https://j-y26.github.io/bioToolkit/reference/italic_labels.md)
   : Labels with gene names in italics
+- [`rich_labels()`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md)
+  : Labels with markup: italics, bold, superscripts
 
 ## Colours
 

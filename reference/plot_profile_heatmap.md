@@ -100,10 +100,10 @@ plot_profile_heatmap(
 
 - titles:
 
-  Panel titles, default is the names of \`mats\`. A
-  [`ComplexHeatmap::gt_render()`](https://rdrr.io/pkg/ComplexHeatmap/man/gt_render.html)
-  vector allows markdown, e.g. italic gene names: \`gt_render(c("WT",
-  "\*Atrx\* cKO"))\`
+  Panel titles, default is the names of \`mats\`. Titles, the names of
+  \`row.split\` groups and \`legend.title\` read the markup of
+  [`rich_labels`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md),
+  e.g. italic gene names: \`c("WT", "\*Gene1\* cKO")\`
 
 - legend.title:
 

@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -368,10 +368,12 @@ ggplot2’s own legend settings.</p>
 
 
 
+
 <ul class="nav nav-pills" id="extracting" role="tablist">
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#as-drawn" id="as-drawn-tab" type="button" role="tab" aria-controls="as-drawn" aria-selected="true" class="active nav-link">As drawn</button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#direction" id="direction-tab" type="button" role="tab" aria-controls="direction" aria-selected="false" class="nav-link"><code>direction</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#title-position" id="title-position-tab" type="button" role="tab" aria-controls="title-position" aria-selected="false" class="nav-link"><code>title.position</code></button></li>
+<li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#ncol" id="ncol-tab" type="button" role="tab" aria-controls="ncol" aria-selected="false" class="nav-link"><code>ncol</code></button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#restyled" id="restyled-tab" type="button" role="tab" aria-controls="restyled" aria-selected="false" class="nav-link">Restyled</button></li>
 <li role="presentation" class="nav-item"><button data-bs-toggle="tab" data-bs-target="#several-legends" id="several-legends-tab" type="button" role="tab" aria-controls="several-legends" aria-selected="false" class="nav-link">Several legends</button></li>
 </ul>
@@ -402,30 +404,36 @@ legends:</p>
 <span><span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span><span class="va">p_dot</span>, title.position <span class="op">=</span> <span class="st">"left"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figures_files/figure-html/legend-title-13.png" class="r-plt" alt="" width="147" style="display: block; margin: auto;"></p>
 </div>
+<div class="tab-pane" id="ncol" role="tabpanel" aria-labelledby="ncol-tab">
+
+<p>The keys of a legend of groups in columns; the keys keep their
+settings, such as their size. Colour bars are left as they are:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span><span class="va">p</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figures_files/figure-html/legend-ncol-14.png" class="r-plt" alt="" width="220" style="display: block; margin: auto;"></p>
+</div>
 <div class="tab-pane" id="restyled" role="tabpanel" aria-labelledby="restyled-tab">
 
 <p>Any theme setting of the legend through <code>...</code>,
-e.g. smaller text, more space between keys, two columns of keys (a
-ggplot2 guide):</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">two_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fl">2</span>, override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p_two_cols</span> <span class="op">&lt;-</span> <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">two_cols</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span></span>
-<span>    <span class="va">p_two_cols</span>,</span>
+e.g. smaller text and more space between keys:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span></span>
+<span>    <span class="va">p</span>,</span>
+<span>    ncol <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>    legend.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
 <span>    legend.key.spacing.y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"pt"</span><span class="op">)</span>,</span>
 <span>    legend.key.spacing.x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">8</span>, <span class="st">"pt"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/legend-restyled-14.png" class="r-plt" alt="" width="187" style="display: block; margin: auto;"></p>
+<p><img src="figures_files/figure-html/legend-restyled-15.png" class="r-plt" alt="" width="187" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="several-legends" role="tabpanel" aria-labelledby="several-legends-tab">
 
 <p>A plot with a colour bar and a size legend, e.g. a dot plot, gives
 both, stacked or (<code>direction = "horizontal"</code>) side by
 side:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span><span class="va">p_dot</span>, direction <span class="op">=</span> <span class="st">"horizontal"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/legend-several-15.png" class="r-plt" alt="" width="316" style="display: block; margin: auto;"></p>
+<p><img src="figures_files/figure-html/legend-several-16.png" class="r-plt" alt="" width="316" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>
@@ -433,7 +441,7 @@ side:</p>
 <h3 id="saving-1">Saving<a class="anchor" aria-label="anchor" href="#saving-1"></a>
 </h3>
 <p>Save the plot without its legend, and the legend on its own:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">leg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span><span class="va">p_cond</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/save_plot.html">save_plot</a></span><span class="op">(</span><span class="va">p_cond</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span>, <span class="st">"umap.pdf"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/save_plot.html">save_plot</a></span><span class="op">(</span><span class="va">leg</span>, <span class="st">"umap_legend.pdf"</span><span class="op">)</span></span></code></pre></div>
@@ -442,8 +450,20 @@ side:</p>
 <code>&lt;path&gt;_withLegend.pdf</code> / <code>.png</code> with it
 and, with <code>legend.file = TRUE</code>, the legend alone in
 <code>&lt;path&gt;_legend.pdf</code> / <code>.png</code>:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/save_figure_set.html">save_figure_set</a></span><span class="op">(</span><span class="va">p_cond</span>, <span class="st">"figures/umap_condition"</span>, legend.file <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>When several figures share one legend (e.g. the cell type colours of
+every panel), <code><a href="../reference/save_legend.html">save_legend()</a></code> saves it once, in a folder of
+its own: <code>&lt;path&gt;/&lt;name&gt;.pdf</code> / <code>.png</code>.
+With <code>ncol</code>, it writes one version per number of columns
+instead, <code>&lt;name&gt;_ncol1</code>,
+<code>&lt;name&gt;_ncol2</code>, …, to pick from when laying out the
+figure:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/save_legend.html">save_legend</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"figures/legends"</span>, <span class="st">"cell_type"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/save_legend.html">save_legend</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"figures/legends"</span>, <span class="st">"cell_type"</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Changed first with extract_legend(), then saved</span></span>
+<span><span class="fu"><a href="../reference/save_legend.html">save_legend</a></span><span class="op">(</span><span class="fu"><a href="../reference/extract_legend.html">extract_legend</a></span><span class="op">(</span><span class="va">p_cond</span>, direction <span class="op">=</span> <span class="st">"horizontal"</span><span class="op">)</span>, <span class="st">"figures/legends"</span>, <span class="st">"condition"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -459,7 +479,7 @@ resolution and transparent background as the ggplots. Give the heatmap
 bodies an absolute <code>width</code> and <code>height</code> so that
 the file fits them; arguments of <code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw()</a></code> go in
 <code>draw.args</code>.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/jokergoo/ComplexHeatmap" class="external-link">ComplexHeatmap</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span>
@@ -498,6 +518,14 @@ the file fits them; arguments of <code><a href="https://rdrr.io/pkg/ComplexHeatm
 (<code>show_heatmap_legend = FALSE</code>, and
 <code>show_legend = FALSE</code> in its annotations), or they are drawn
 as well.</p>
+<p><code><a href="../reference/extract_legend.html">extract_legend()</a></code> and <code><a href="../reference/save_legend.html">save_legend()</a></code> also
+take a heatmap that draws its own legends, e.g. from
+<code><a href="../reference/plot_profile_heatmap.html">plot_profile_heatmap()</a></code>: they give the legends
+<code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw()</a></code> shows beside it, with the heatmap’s own colour scale
+and settings.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ht_own</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/Heatmap.html" class="external-link">Heatmap</a></span><span class="op">(</span><span class="va">z</span>, name <span class="op">=</span> <span class="st">"z"</span>, col <span class="op">=</span> <span class="va">z_cols</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/save_legend.html">save_legend</a></span><span class="op">(</span><span class="va">ht_own</span>, <span class="st">"figures/legends"</span>, <span class="st">"z_score"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="source-data">Source data<a class="anchor" aria-label="anchor" href="#source-data"></a>
@@ -506,14 +534,14 @@ as well.</p>
 <code><a href="../reference/export_source_data.html">export_source_data()</a></code> writes the table a plot is drawn from
 (to CSV, or one sheet per plot of a patchwork to XLSX) and returns
 it:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">src</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/export_source_data.html">export_source_data</a></span><span class="op">(</span><span class="va">p_cond</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">src</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                row        x           y    group highlight</span></span>
 <span><span class="co">#&gt; 1 GCGGAGCTCTTACT-1 13.25470 -2.42986634  Control      TRUE</span></span>
 <span><span class="co">#&gt; 2 AACTACCTAAGCCT-1 12.19976 -0.07195702 IFN-beta      TRUE</span></span>
 <span><span class="co">#&gt; 3 GAGGTTACACCTGA-1 13.64910 -0.35469940  Control      TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/export_source_data.html">export_source_data</a></span><span class="op">(</span><span class="va">p</span> <span class="op">|</span> <span class="va">p_cond</span>, <span class="st">"figure_2a.xlsx"</span><span class="op">)</span></span></code></pre></div>
 <p>For expression plots of a Seurat object, the table records the assay
 and layer the values came from.</p>
@@ -525,7 +553,7 @@ and layer the values came from.</p>
 (<code>italic.genes = TRUE</code>) and leave metadata
 (e.g. <code>nCount_RNA</code>) upright. For your own ggplots,
 <code><a href="../reference/italic_labels.html">italic_labels()</a></code> does the same for a discrete scale:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    feature <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD3E"</span>, <span class="st">"MS4A1"</span>, <span class="st">"nCount_RNA"</span><span class="op">)</span>,</span>
 <span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -536,10 +564,39 @@ and layer the values came from.</p>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_y_discrete</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="va">gene_labels</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/theme_bioToolkit.html">theme_bioToolkit</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/panel_size_theme.html">panel_size_theme</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/italic-16.png" class="r-plt" alt="" width="300" style="display: block; margin: auto;"></p>
+<p><img src="figures_files/figure-html/italic-17.png" class="r-plt" alt="" width="300" style="display: block; margin: auto;"></p>
 <p>Symbols are drawn as given: human genes are upper case
 (<code>CD3E</code>), mouse and rat genes title case (<code>Cd3e</code>).
 Check the case of your object’s gene names before passing features.</p>
+<div class="section level3">
+<h3 id="italics-within-a-label">Italics within a label<a class="anchor" aria-label="anchor" href="#italics-within-a-label"></a>
+</h3>
+<p>Labels can set part of their text in italics, e.g. a gene in a
+genotype or a condition, with a small markup: <code>*italic*</code>,
+<code>**bold**</code>, <code>^superscript^</code> and
+<code>~subscript~</code>. Every bioToolkit plot reads it in the names it
+draws from your data (groups, samples, conditions and comparisons on the
+axes, in legends, panel strips and labels on the plot) and in titles
+given as arguments; for your own ggplots, <code><a href="../reference/rich_labels.html">rich_labels()</a></code>
+does the same for a scale. Labels without a complete pair of markers are
+drawn as they are, so underscores in sample names and a lone
+<code>*</code> are never markup; <code>\\*</code> draws an asterisk.
+Groups given as text are ordered by their text, markers included: give a
+factor to set the order, as below.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">geno</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    genotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"*Gene1*^fl/fl^"</span>, <span class="st">"*Gene1*^fl/fl^; *Gene2*-Cre"</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.4</span>, <span class="fl">2.6</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># Listed top to bottom (ggplot2 draws the first level at the bottom)</span></span>
+<span><span class="va">geno</span><span class="op">$</span><span class="va">genotype</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">geno</span><span class="op">$</span><span class="va">genotype</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">geno</span><span class="op">$</span><span class="va">genotype</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">geno</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">value</span>, <span class="va">genotype</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_y_discrete</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="va">rich_labels</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/theme_bioToolkit.html">theme_bioToolkit</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/panel_size_theme.html">panel_size_theme</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figures_files/figure-html/markup-18.png" class="r-plt" alt="" width="346" style="display: block; margin: auto;"></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="colours">Colours<a class="anchor" aria-label="anchor" href="#colours"></a>
@@ -575,30 +632,30 @@ bar shows where 0 is.</p>
 <div class="tab-content">
 <div class="active  tab-pane" id="by-name" role="tabpanel" aria-labelledby="by-name-tab">
 
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/DimPlot_bioToolkit.html">DimPlot_bioToolkit</a></span><span class="op">(</span><span class="va">pbmc</span>, group.by <span class="op">=</span> <span class="st">"cell_type"</span>, cols <span class="op">=</span> <span class="st">"okabe-ito"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/cols-name-17.png" class="r-plt" alt="" width="551" style="display: block; margin: auto;"></p>
+<p><img src="figures_files/figure-html/cols-name-19.png" class="r-plt" alt="" width="551" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="named-colours" role="tabpanel" aria-labelledby="named-colours-tab">
 
 <p>Pick colours by index (see <code><a href="../reference/show_palettes.html">show_palettes()</a></code> below),
 reorder them and name them by group, so that each cell type keeps its
 colour in every figure:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cell_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bt_palette.html">bt_palette</a></span><span class="op">(</span><span class="st">"scanpy-20"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">8</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cell_cols</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">pbmc</span><span class="op">$</span><span class="va">cell_type</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/DimPlot_bioToolkit.html">DimPlot_bioToolkit</a></span><span class="op">(</span><span class="va">pbmc</span>, group.by <span class="op">=</span> <span class="st">"cell_type"</span>, cols <span class="op">=</span> <span class="va">cell_cols</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/cols-named-18.png" class="r-plt" alt="" width="551" style="display: block; margin: auto;"></p>
+<p><img src="figures_files/figure-html/cols-named-20.png" class="r-plt" alt="" width="551" style="display: block; margin: auto;"></p>
 </div>
 <div class="tab-pane" id="continuous" role="tabpanel" aria-labelledby="continuous-tab">
 
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/FeaturePlot_bioToolkit.html">FeaturePlot_bioToolkit</a></span><span class="op">(</span></span>
 <span>    <span class="va">pbmc</span>,</span>
 <span>    features <span class="op">=</span> <span class="st">"ISG15"</span>,</span>
 <span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey90"</span>, <span class="st">"#B5338A"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/cols-continuous-19.png" class="r-plt" alt="" width="469" style="display: block; margin: auto;"></p>
+<p><img src="figures_files/figure-html/cols-continuous-21.png" class="r-plt" alt="" width="469" style="display: block; margin: auto;"></p>
 </div>
 </div>
 </div>
@@ -612,7 +669,7 @@ source; <code><a href="../reference/show_palettes.html">show_palettes()</a></cod
 colour (also your own colours, or a list of both), and
 <code><a href="../reference/bt_palette.html">bt_palette()</a></code> returns the colours. Add <code>_r</code> to
 any name to reverse it.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/list_palettes.html">list_palettes</a></span><span class="op">(</span><span class="st">"qualitative"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           name        type   n</span></span>
 <span><span class="co">#&gt; 1    scanpy-20 qualitative  20</span></span>
@@ -628,13 +685,13 @@ any name to reverse it.</p>
 <span><span class="co">#&gt; 4                                                                                    Okabe &amp; Ito (2008), Color Universal Design; Wong (2011) Nat Methods 8:441. Colour-blind safe</span></span>
 <span><span class="co">#&gt; 5                                                                        Paul Tol (2021), Colour schemes, SRON/EPS/TN/09-002, https://personal.sron.nl/~pault/. Colour-blind safe</span></span>
 <span><span class="co">#&gt; 6                                                                        Paul Tol (2021), Colour schemes, SRON/EPS/TN/09-002, https://personal.sron.nl/~pault/. Colour-blind safe</span></span></code></pre></div>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/show_palettes.html">show_palettes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scanpy-20"</span>, <span class="st">"okabe-ito"</span>, <span class="st">"npg"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/show-palettes-20.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<p><img src="figures_files/figure-html/show-palettes-22.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/show_palettes.html">show_palettes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mine <span class="op">=</span> <span class="va">cell_cols</span>, <span class="st">"okabe-ito"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="figures_files/figure-html/show-own-colours-21.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<p><img src="figures_files/figure-html/show-own-colours-23.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bt_palette.html">bt_palette</a></span><span class="op">(</span><span class="st">"scanpy-20"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] "#1F77B4" "#2CA02C" "#FF7F0E"</span></span>
 <span><span class="fu"><a href="../reference/bt_palette.html">bt_palette</a></span><span class="op">(</span><span class="st">"viridis"</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
@@ -646,7 +703,7 @@ any name to reverse it.</p>
 <p>About 8% of men have red-green colour blindness.
 <code><a href="../reference/check_palette.html">check_palette()</a></code> simulates it and warns about pairs of
 colours that become hard to tell apart:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_palette.html">check_palette</a></span><span class="op">(</span><span class="va">cell_cols</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: 4 pair(s) of colours are hard to tell apart:</span></span>
 <span><span class="co">#&gt;   #1F77B4 / #9467BD (deutan, Delta E 7.8)</span></span>
@@ -657,7 +714,7 @@ colours that become hard to tell apart:</p>
 <div class="section level3">
 <h3 id="other-colour-helpers">Other colour helpers<a class="anchor" aria-label="anchor" href="#other-colour-helpers"></a>
 </h3>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Weighted mix of colours</span></span>
 <span><span class="fu"><a href="../reference/mix_colors.html">mix_colors</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#2C5DA8"</span>, <span class="st">"#B5338A"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "#704899"</span></span>

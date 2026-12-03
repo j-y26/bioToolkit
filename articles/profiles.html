@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -339,6 +339,13 @@ without and with its legend (see <a href="figures.html#complexheatmap-figures">F
 <code class="sourceCode R"><span><span class="va">ht</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_profile_heatmap.html">plot_profile_heatmap</a></span><span class="op">(</span><span class="va">tss</span>, upstream <span class="op">=</span> <span class="fl">3000</span>, legend.title <span class="op">=</span> <span class="st">"CPM"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/save_plot.html">save_plot</a></span><span class="op">(</span><span class="va">ht</span>, <span class="st">"tss_heatmap.pdf"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/save_figure_set.html">save_figure_set</a></span><span class="op">(</span><span class="va">ht</span>, <span class="st">"figures/tss_heatmap"</span><span class="op">)</span></span></code></pre></div>
+<p>Each figure has its own colour scale; <code><a href="../reference/save_legend.html">save_legend()</a></code>
+writes the colour bar of one on its own, in a folder of legends:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/save_legend.html">save_legend</a></span><span class="op">(</span><span class="va">ht</span>, <span class="st">"figures/legends"</span>, <span class="st">"tss_heatmap_cpm"</span><span class="op">)</span></span></code></pre></div>
+<p>Panel titles, names of groups of regions and the legend title read
+the markup of <code><a href="../reference/rich_labels.html">rich_labels()</a></code>, e.g. a genotype with its gene
+in italics: <code>titles = c("WT", "*Gene1* cKO")</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,5 +1,38 @@
 # Changelog
 
+## bioToolkit 1.5.1
+
+### Labels
+
+- Labels read a small markup, so that part of a label can be set in
+  italics (a gene in a genotype or condition), in bold, or raised /
+  lowered: `*italic*`, `**bold**`, `^superscript^`, `~subscript~`, e.g.
+  `"*Gene1*^fl/fl^; *Gene2*-Cre"`. Every plot reads it in the names it
+  draws from your data: groups, samples, conditions and comparisons on
+  the axes, in legends, panel strips and labels on the plot, and in
+  titles given as arguments. Labels without a complete pair of markers
+  are drawn as before.
+- New
+  [`rich_labels()`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md):
+  the same markup for the scales of any ggplot.
+  [`italic_labels()`](https://j-y26.github.io/bioToolkit/reference/italic_labels.md)
+  also reads it.
+
+### Legends
+
+- New
+  [`save_legend()`](https://j-y26.github.io/bioToolkit/reference/save_legend.md):
+  saves the legend of a figure on its own, as `<path>/<name>.pdf` /
+  `.png`, for figures that share one legend; with `ncol`, one version
+  per number of columns (`<name>_ncol2`, …).
+- [`extract_legend()`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
+  gains `ncol` (keys of legends of groups in columns, keeping their
+  other settings) and takes ComplexHeatmap figures (e.g. from
+  [`plot_profile_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_profile_heatmap.md)),
+  giving the legends
+  [`draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html)
+  shows beside them.
+
 ## bioToolkit 1.5.0
 
 ### Saving figures

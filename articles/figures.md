@@ -218,6 +218,7 @@ its arguments redraw it differently, with ggplot2’s own legend settings.
 - As drawn
 - `direction`
 - `title.position`
+- `ncol`
 - Restyled
 - Several legends
 
@@ -251,22 +252,31 @@ extract_legend(p_dot, title.position = "left")
 
 ![](figures_files/figure-html/legend-title-13.png)
 
-Any theme setting of the legend through `...`, e.g. smaller text, more
-space between keys, two columns of keys (a ggplot2 guide):
+The keys of a legend of groups in columns; the keys keep their settings,
+such as their size. Colour bars are left as they are:
 
 ``` r
 
-two_cols <- guide_legend(ncol = 2, override.aes = list(size = 3))
-p_two_cols <- p + guides(colour = two_cols)
+extract_legend(p, ncol = 2)
+```
+
+![](figures_files/figure-html/legend-ncol-14.png)
+
+Any theme setting of the legend through `...`, e.g. smaller text and
+more space between keys:
+
+``` r
+
 extract_legend(
-    p_two_cols,
+    p,
+    ncol = 2,
     legend.text = element_text(size = 8),
     legend.key.spacing.y = unit(2, "pt"),
     legend.key.spacing.x = unit(8, "pt")
 )
 ```
 
-![](figures_files/figure-html/legend-restyled-14.png)
+![](figures_files/figure-html/legend-restyled-15.png)
 
 A plot with a colour bar and a size legend, e.g. a dot plot, gives both,
 stacked or (`direction = "horizontal"`) side by side:
@@ -276,7 +286,7 @@ stacked or (`direction = "horizontal"`) side by side:
 extract_legend(p_dot, direction = "horizontal")
 ```
 
-![](figures_files/figure-html/legend-several-15.png)
+![](figures_files/figure-html/legend-several-16.png)
 
 ### Saving
 
@@ -297,6 +307,22 @@ the legend alone in `<path>_legend.pdf` / `.png`:
 ``` r
 
 save_figure_set(p_cond, "figures/umap_condition", legend.file = TRUE)
+```
+
+When several figures share one legend (e.g. the cell type colours of
+every panel),
+[`save_legend()`](https://j-y26.github.io/bioToolkit/reference/save_legend.md)
+saves it once, in a folder of its own: `<path>/<name>.pdf` / `.png`.
+With `ncol`, it writes one version per number of columns instead,
+`<name>_ncol1`, `<name>_ncol2`, …, to pick from when laying out the
+figure:
+
+``` r
+
+save_legend(p, "figures/legends", "cell_type")
+save_legend(p, "figures/legends", "cell_type", ncol = c(1, 2, 3))
+# Changed first with extract_legend(), then saved
+save_legend(extract_legend(p_cond, direction = "horizontal"), "figures/legends", "condition")
 ```
 
 ## ComplexHeatmap figures
@@ -360,6 +386,21 @@ With `legends`, build the heatmap without its own legends
 (`show_heatmap_legend = FALSE`, and `show_legend = FALSE` in its
 annotations), or they are drawn as well.
 
+[`extract_legend()`](https://j-y26.github.io/bioToolkit/reference/extract_legend.md)
+and
+[`save_legend()`](https://j-y26.github.io/bioToolkit/reference/save_legend.md)
+also take a heatmap that draws its own legends, e.g. from
+[`plot_profile_heatmap()`](https://j-y26.github.io/bioToolkit/reference/plot_profile_heatmap.md):
+they give the legends
+[`draw()`](https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html)
+shows beside it, with the heatmap’s own colour scale and settings.
+
+``` r
+
+ht_own <- Heatmap(z, name = "z", col = z_cols)
+save_legend(ht_own, "figures/legends", "z_score")
+```
+
 ## Source data
 
 Journals increasingly ask for the data behind each figure.
@@ -407,11 +448,43 @@ ggplot(df, aes(value, feature)) +
     panel_size_theme(2, 1)
 ```
 
-![](figures_files/figure-html/italic-16.png)
+![](figures_files/figure-html/italic-17.png)
 
 Symbols are drawn as given: human genes are upper case (`CD3E`), mouse
 and rat genes title case (`Cd3e`). Check the case of your object’s gene
 names before passing features.
+
+### Italics within a label
+
+Labels can set part of their text in italics, e.g. a gene in a genotype
+or a condition, with a small markup: `*italic*`, `**bold**`,
+`^superscript^` and `~subscript~`. Every bioToolkit plot reads it in the
+names it draws from your data (groups, samples, conditions and
+comparisons on the axes, in legends, panel strips and labels on the
+plot) and in titles given as arguments; for your own ggplots,
+[`rich_labels()`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md)
+does the same for a scale. Labels without a complete pair of markers are
+drawn as they are, so underscores in sample names and a lone `*` are
+never markup; `\\*` draws an asterisk. Groups given as text are ordered
+by their text, markers included: give a factor to set the order, as
+below.
+
+``` r
+
+geno <- data.frame(
+    genotype = c("WT", "*Gene1*^fl/fl^", "*Gene1*^fl/fl^; *Gene2*-Cre"),
+    value = c(1, 1.4, 2.6)
+)
+# Listed top to bottom (ggplot2 draws the first level at the bottom)
+geno$genotype <- factor(geno$genotype, levels = rev(geno$genotype))
+ggplot(geno, aes(value, genotype)) +
+    geom_col(width = 0.6) +
+    scale_y_discrete(labels = rich_labels) +
+    theme_bioToolkit() +
+    panel_size_theme(2, 1)
+```
+
+![](figures_files/figure-html/markup-18.png)
 
 ## Colours
 
@@ -442,7 +515,7 @@ where 0 is.
 DimPlot_bioToolkit(pbmc, group.by = "cell_type", cols = "okabe-ito")
 ```
 
-![](figures_files/figure-html/cols-name-17.png)
+![](figures_files/figure-html/cols-name-19.png)
 
 Pick colours by index (see
 [`show_palettes()`](https://j-y26.github.io/bioToolkit/reference/show_palettes.md)
@@ -456,7 +529,7 @@ names(cell_cols) <- levels(pbmc$cell_type)
 DimPlot_bioToolkit(pbmc, group.by = "cell_type", cols = cell_cols)
 ```
 
-![](figures_files/figure-html/cols-named-18.png)
+![](figures_files/figure-html/cols-named-20.png)
 
 ``` r
 
@@ -467,7 +540,7 @@ FeaturePlot_bioToolkit(
 )
 ```
 
-![](figures_files/figure-html/cols-continuous-19.png)
+![](figures_files/figure-html/cols-continuous-21.png)
 
 ### Browsing palettes
 
@@ -507,14 +580,14 @@ head(list_palettes("qualitative"))
 show_palettes(c("scanpy-20", "okabe-ito", "npg"))
 ```
 
-![](figures_files/figure-html/show-palettes-20.png)
+![](figures_files/figure-html/show-palettes-22.png)
 
 ``` r
 
 show_palettes(list(mine = cell_cols, "okabe-ito"))
 ```
 
-![](figures_files/figure-html/show-own-colours-21.png)
+![](figures_files/figure-html/show-own-colours-23.png)
 
 ``` r
 

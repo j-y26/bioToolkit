@@ -52,6 +52,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/check_de_cutoffs.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/check_fixed_panel_support.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/check_installed.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/check_legend_ncol.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/check_palette.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/clean_term_names.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/cloud_outline.html</loc></url>
@@ -131,9 +132,11 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/group_label_layer.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/gsea_gene_labels.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/gsea_running_score.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/guide_with_ncol.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/halo_colour.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/has_assay_key.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/has_fixed_size.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/has_markup.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/hcl_single_hue.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/hcl_source.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_annotation_row.html</loc></url>
@@ -149,6 +152,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_frame.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_from_matrix.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_from_table.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_legends.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_long.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_mark_labels.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/heatmap_marker_row.html</loc></url>
@@ -173,6 +177,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/legend_block_grob.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/legend_block_layout.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/legend_gtable.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/legend_ncol.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/legend_size.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/legend_title_label.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/lighten_colour.html</loc></url>
@@ -184,6 +189,11 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/mark_layer.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/mark_paths.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/mark_text.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/markup_call.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/markup_label.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/markup_labeller.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/markup_pieces.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/markup_text.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/mix_colors.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/multi_volcano_offsets.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/outline_layers.html</loc></url>
@@ -196,6 +206,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/palette_swatches.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/panel_layout.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/panel_size_theme.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/parsed_labels.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/patchwork_background.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/patchwork_parts.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/pca_input.html</loc></url>
@@ -210,6 +221,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/plot_enrichment_grid.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/plot_fc_quadrant.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/plot_gsea_rank.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/plot_guide.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/plot_heatmap.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/plot_ma.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/plot_multi_volcano.html</loc></url>
@@ -230,6 +242,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/profile_panel_width.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/profile_row_groups.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/profile_row_order.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/protect_escapes.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/pt_to_linewidth.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/pt_to_size.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/pt_to_stroke.html</loc></url>
@@ -266,11 +279,14 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/resolve_dims.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/resolve_na_cutoff.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/resolve_raster_arg.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/rich_labels.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/rich_title.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/ridge_panel.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/safe_file_part.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/sample_per_unit.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/save_complex_heatmap.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/save_figure_set.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/save_legend.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/save_plot.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/scale_columns.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/segments_cross.html</loc></url>
@@ -285,6 +301,7 @@
 <url><loc>https://j-y26.github.io/bioToolkit/reference/standardize_de.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/standardize_enrichment.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/strip_face.html</loc></url>
+<url><loc>https://j-y26.github.io/bioToolkit/reference/strip_markup.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/summarize_group_expression.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/summarize_group_meta.html</loc></url>
 <url><loc>https://j-y26.github.io/bioToolkit/reference/table_distribution_data.html</loc></url>

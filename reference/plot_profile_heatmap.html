@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bioToolkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -184,9 +184,10 @@ lines), as `group.cols`</p></dd>
 
 
 <dt id="arg-titles">titles<a class="anchor" aria-label="anchor" href="#arg-titles"></a></dt>
-<dd><p>Panel titles, default is the names of `mats`. A
-<code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/gt_render.html" class="external-link">ComplexHeatmap::gt_render()</a></code> vector allows markdown,
-e.g. italic gene names: `gt_render(c("WT", "*Atrx* cKO"))`</p></dd>
+<dd><p>Panel titles, default is the names of `mats`. Titles, the
+names of `row.split` groups and `legend.title` read the
+markup of <code><a href="rich_labels.html">rich_labels</a></code>, e.g. italic gene names:
+`c("WT", "*Gene1* cKO")`</p></dd>
 
 
 <dt id="arg-legend-title">legend.title<a class="anchor" aria-label="anchor" href="#arg-legend-title"></a></dt>

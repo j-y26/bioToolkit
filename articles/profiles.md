@@ -234,3 +234,18 @@ ht <- plot_profile_heatmap(tss, upstream = 3000, legend.title = "CPM")
 save_plot(ht, "tss_heatmap.pdf")
 save_figure_set(ht, "figures/tss_heatmap")
 ```
+
+Each figure has its own colour scale;
+[`save_legend()`](https://j-y26.github.io/bioToolkit/reference/save_legend.md)
+writes the colour bar of one on its own, in a folder of legends:
+
+``` r
+
+save_legend(ht, "figures/legends", "tss_heatmap_cpm")
+```
+
+Panel titles, names of groups of regions and the legend title read the
+markup of
+[`rich_labels()`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md),
+e.g. a genotype with its gene in italics:
+`titles = c("WT", "*Gene1* cKO")`.

@@ -4,7 +4,9 @@ Gene symbols are set in italics by convention. This turns labels into
 plotmath expressions, italic where they are genes and plain otherwise,
 and can be passed directly as the \`labels\` of a discrete scale. Labels
 are used as they are: the case of gene symbols (e.g. "CD3E" in human,
-"Cd3e" in mouse and rat) is not changed.
+"Cd3e" in mouse and rat) is not changed. Labels with markup (see
+[`rich_labels`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md))
+follow their markup.
 
 ## Usage
 
@@ -27,6 +29,10 @@ italic_labels(x, is.gene = TRUE)
 ## Value
 
 An expression vector, one element per label
+
+## See also
+
+[`rich_labels`](https://j-y26.github.io/bioToolkit/reference/rich_labels.md)
 
 ## Examples
 
